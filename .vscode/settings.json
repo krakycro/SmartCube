@@ -1,0 +1,7 @@
+{
+  "[starlark]": {
+    "editor.formatOnSave": true
+  },
+  "bazel.buildifier.executable": "buildifier",
+  "bazel.buildifier.fixOnFormat": true
+}

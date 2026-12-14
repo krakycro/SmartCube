@@ -1,0 +1,34 @@
+module(
+    name = "smartcube",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "platforms", version = "0.0.11")
+bazel_dep(name = "rules_cc", version = "0.2.17")
+
+http_archive = use_repo_rule(
+    "@bazel_tools//tools/build_defs/repo:http.bzl",
+    "http_archive",
+)
+
+http_archive(
+    name = "llvm_mingw",
+    build_file_content = """
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "all_files",
+    srcs = glob(["**/*"]),
+)
+""",
+    sha256 = "219905f2c98865da365239f7948b68bc5d2be7967d0ec5305f0add97a874a096",
+    strip_prefix = "llvm-mingw-20261202-msvcrt-x86_64",
+    urls = [
+        "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-msvcrt-x86_64.zip",
+    ],
+)
+
+register_toolchains(
+    "//toolchain:linux_local",
+    "//toolchain:llvm_mingw",
+)
