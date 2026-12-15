@@ -32,11 +32,56 @@ or execute:
 bash tools/install-utilities.sh
 ```
 
-VS Code can format Bazel files on save and apply Buildifier lint fixes. It
-resolves the `buildifier` executable from `PATH`. Run the **Install Buildifier**
-task once on Windows or Linux; the task downloads the pinned host-native
-Buildifier 10.3.0 binary and verifies its SHA-256. Restart VS Code after
-installation if it was already open.
+VS Code format-on-save is enabled for Starlark files. This optional feature
+requires the Bazel VS Code extension and a manual `buildifier` executable on
+`PATH`; the VS Code setting does not download Buildifier automatically. It can
+be disabled by setting `editor.formatOnSave` to `false` for `[starlark]`.
+
+Check or fix Bazel/Starlark formatting:
+
+```sh
+bazelisk test //:buildifier.check
+bazelisk run //:buildifier.fix
+```
+
+Buildifier 10.3.0 is downloaded as a pinned Bazel external tool for the Linux
+or Windows host platform and verified by SHA-256.
+
+To enable VS Code format-on-save, run the **Install Buildifier** task or execute:
+
+```sh
+bash tools/install-buildifier.sh
+```
+
+On Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File .\tools\install-buildifier.ps1
+```
+
+## C and C++ formatting
+
+The repository uses [.clang-format](.clang-format) for C
+and C++ sources. The utility installer installs `clang-format` and ensures it
+is available on `PATH`.
+
+On Ubuntu/WSL:
+
+```sh
+sudo apt install clang-format
+```
+
+On Windows:
+
+```powershell
+winget install --exact LLVM.LLVM
+```
+
+VS Code format-on-save uses the recommended `ms-vscode.cpptools` extension,
+which is configured to use `clang-format` from `PATH` on Linux/WSL and Windows.
+Disable C or C++ formatting by setting `editor.formatOnSave` to `false` for
+`[c]` or `[cpp]` in workspace settings.
 
 On Linux, run the **Install Bazelisk (Linux)** task to install the pinned
 Bazelisk 1.27.0 binary in `~/.local/bin`. Python 3.12 is downloaded and

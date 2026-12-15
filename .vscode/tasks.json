@@ -2,61 +2,56 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Install Buildifier (Windows)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\install-buildifier.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Install Buildifier (Linux)",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/tools/install-buildifier.sh"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "Install Windows Build Utilities",
       "type": "shell",
-      "windows": {
-        "command": "powershell",
-        "args": [
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-File",
-          "${workspaceFolder}\\tools\\install-utilities.ps1"
-        ]
-      },
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\install-utilities.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Install WSL Build Utilities",
       "type": "shell",
-      "linux": {
-        "command": "bash",
-        "args": [
-          "${workspaceFolder}/tools/install-utilities.sh"
-        ]
-      },
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/tools/install-utilities.sh"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Install Bazelisk (Linux)",
       "type": "shell",
-      "linux": {
-        "command": "bash",
-        "args": [
-          "${workspaceFolder}/tools/install-bazelisk.sh"
-        ]
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Install Buildifier",
-      "type": "shell",
-      "windows": {
-        "command": "powershell",
-        "args": [
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-File",
-          "${workspaceFolder}\\tools\\install-buildifier.ps1"
-        ]
-      },
-      "linux": {
-        "command": "bash",
-        "args": [
-          "${workspaceFolder}/tools/install-buildifier.sh"
-        ]
-      },
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/tools/install-bazelisk.sh"
+      ],
       "problemMatcher": []
     }
   ]

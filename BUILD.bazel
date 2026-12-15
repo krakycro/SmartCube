@@ -1,4 +1,5 @@
 load("@rules_cc//cc/toolchains:cc_toolchain.bzl", "cc_toolchain")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load(":cc_toolchain_config.bzl", "cc_toolchain_config")
 
 cc_toolchain_config(
@@ -48,4 +49,41 @@ alias(
     actual = "//toolchain:pio",
 )
 
+sh_test(
+    name = "buildifier.check",
+    srcs = ["//toolchain:buildifier.sh"],
+    args = [
+        "$(rlocationpath //toolchain:buildifier)",
+        "check",
+    ],
+    data = [
+        ":buildifier_sources",
+        "//toolchain:buildifier",
+    ],
+)
+
+alias(
+    name = "buildifier.fix",
+    actual = "//toolchain:buildifier_fix",
+)
+
 exports_files(["platformio_requirements.txt"])
+
+filegroup(
+    name = "buildifier_sources",
+    srcs = glob(
+        [
+            "*.bazel",
+            "*.bzl",
+            "BUILD.bazel",
+            "MODULE.bazel",
+            "WORKSPACE",
+            "WORKSPACE.bazel",
+            "project/**",
+            "toolchain/**",
+            "tools/**",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)

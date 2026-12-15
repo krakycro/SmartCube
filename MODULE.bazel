@@ -6,6 +6,7 @@ module(
 bazel_dep(name = "platforms", version = "0.0.11")
 bazel_dep(name = "rules_cc", version = "0.2.17")
 bazel_dep(name = "rules_python", version = "0.40.0")
+bazel_dep(name = "rules_shell", version = "0.4.1")
 bazel_dep(name = "toolchains_llvm", version = "1.14.0")
 
 python = use_extension(
@@ -36,6 +37,39 @@ use_repo(llvm, "llvm_toolchain")
 http_archive = use_repo_rule(
     "@bazel_tools//tools/build_defs/repo:http.bzl",
     "http_archive",
+)
+
+http_file = use_repo_rule(
+    "@bazel_tools//tools/build_defs/repo:http.bzl",
+    "http_file",
+)
+
+http_file(
+    name = "buildifier_linux_amd64",
+    executable = True,
+    sha256 = "5593d3228f4b1d81a43d6f9672dccd9c09bb760352e5c990250475f03f541e0a",
+    urls = [
+        "https://github.com/bazel-contrib/buildtools/releases/download/v10.3.0/buildifier-linux-amd64",
+    ],
+)
+
+http_file(
+    name = "buildifier_linux_arm64",
+    executable = True,
+    sha256 = "fd1aac1714bd0beb9a905b780151e305ec550f0acf2e039677015f06703dea25",
+    urls = [
+        "https://github.com/bazel-contrib/buildtools/releases/download/v10.3.0/buildifier-linux-arm64",
+    ],
+)
+
+http_file(
+    name = "buildifier_windows_amd64",
+    downloaded_file_path = "buildifier.exe",
+    executable = True,
+    sha256 = "65e88c94e1c332d7db7853f8c6e017af70970d732eaa0df5062af4e2992fbab3",
+    urls = [
+        "https://github.com/bazelbuild/buildtools/releases/download/v10.3.0/buildifier-windows-amd64.exe",
+    ],
 )
 
 http_archive(

@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $version = "v10.3.0"
-$url = "https://github.com/bazel-contrib/buildtools/releases/download/$version/buildifier-windows-amd64.exe"
+$url = "https://github.com/bazelbuild/buildtools/releases/download/$version/buildifier-windows-amd64.exe"
 $expectedSha256 = "65e88c94e1c332d7db7853f8c6e017af70970d732eaa0df5062af4e2992fbab3"
 $installDirectory = Join-Path $env:LOCALAPPDATA "SmartCube\bin"
 $destination = Join-Path $installDirectory "buildifier.exe"

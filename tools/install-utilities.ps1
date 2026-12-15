@@ -16,6 +16,7 @@ if (-not $isAdministrator) {
 }
 
 winget install --interactive --exact dorssel.usbipd-win
+winget install --exact LLVM.LLVM
 
-Write-Output "Installed usbipd-win."
-Write-Output "Close and reopen PowerShell if the 'usbipd' command is not available."
+Write-Output "Installed usbipd-win and LLVM (including clang-format)."
+Write-Output "Close and reopen PowerShell if 'usbipd' or 'clang-format' is not available."

@@ -8,10 +8,10 @@ fi
 
 if [[ "${EUID}" -eq 0 ]]; then
   apt-get update
-  apt-get install -y ca-certificates curl git unzip
+  apt-get install -y ca-certificates curl git unzip clang-format
 else
   sudo -A apt-get update
-  sudo -A apt-get install -y ca-certificates curl git unzip
+  sudo -A apt-get install -y ca-certificates curl git unzip clang-format
 fi
 
-echo "Installed WSL build utilities: ca-certificates curl git unzip"
+echo "Installed WSL build utilities: ca-certificates curl git unzip clang-format"
