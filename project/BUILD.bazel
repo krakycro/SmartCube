@@ -1,6 +1,13 @@
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_python//python:defs.bzl", "py_binary")
 
 cc_binary(
-    name = "hello",
+    name = "cc_hello",
     srcs = ["main.c"],
+)
+
+py_binary(
+    name = "py_hello",
+    srcs = ["hello.py"],
+    main = "hello.py",
 )

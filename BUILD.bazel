@@ -42,3 +42,10 @@ cc_toolchain(
     toolchain_config = ":linux_local_config",
     toolchain_identifier = "linux_x86_64_local",
 )
+
+alias(
+    name = "pio",
+    actual = "//toolchain:pio",
+)
+
+exports_files(["platformio_requirements.txt"])

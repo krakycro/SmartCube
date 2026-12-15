@@ -1,3 +1,15 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+
+py_binary(
+    name = "pio",
+    srcs = ["pio.py"],
+    main = "pio.py",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@platformio_pypi//platformio:pkg",
+    ],
+)
+
 toolchain(
     name = "llvm_mingw",
     exec_compatible_with = [

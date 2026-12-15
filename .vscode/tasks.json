@@ -2,6 +2,43 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Install Windows Build Utilities",
+      "type": "shell",
+      "windows": {
+        "command": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tools\\install-utilities.ps1"
+        ]
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Install WSL Build Utilities",
+      "type": "shell",
+      "linux": {
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/tools/install-utilities.sh"
+        ]
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Install Bazelisk (Linux)",
+      "type": "shell",
+      "linux": {
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/tools/install-bazelisk.sh"
+        ]
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Install Buildifier",
       "type": "shell",
       "windows": {
