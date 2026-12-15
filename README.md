@@ -75,8 +75,14 @@ sudo apt install clang-format
 On Windows:
 
 ```powershell
-winget install --exact LLVM.LLVM
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File .\tools\install-utilities.ps1
 ```
+
+The Windows utility installer does not install the full LLVM suite. It copies
+the small `clang-format.exe` bundled with the `ms-vscode.cpptools` extension
+to `%LOCALAPPDATA%\SmartCube\bin` and adds that directory to the user `PATH`.
+Install the C/C++ extension first if it is not already present.
 
 VS Code format-on-save uses the recommended `ms-vscode.cpptools` extension,
 which is configured to use `clang-format` from `PATH` on Linux/WSL and Windows.
