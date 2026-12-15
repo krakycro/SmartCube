@@ -5,6 +5,17 @@ module(
 
 bazel_dep(name = "platforms", version = "0.0.11")
 bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "toolchains_llvm", version = "1.14.0")
+
+llvm = use_extension(
+    "@toolchains_llvm//toolchain/extensions:llvm.bzl",
+    "llvm",
+)
+llvm.toolchain(
+    name = "llvm_toolchain",
+    llvm_version = "23.1.5",
+)
+use_repo(llvm, "llvm_toolchain")
 
 http_archive = use_repo_rule(
     "@bazel_tools//tools/build_defs/repo:http.bzl",
@@ -29,6 +40,7 @@ filegroup(
 )
 
 register_toolchains(
-    "//toolchain:linux_local",
+    "@llvm_toolchain//:all",
     "//toolchain:llvm_mingw",
 )
+
