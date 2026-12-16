@@ -1,0 +1,22 @@
+{
+  "name": "SmartCube",
+  "version": "1.0.0",
+  "description": "Arduino library with display, battery, buzzer, button, and coordinated controller components",
+  "frameworks": "arduino",
+  "platforms": "espressif8266",
+  "keywords": [
+    "arduino",
+    "esp8266",
+    "display",
+    "buttons",
+    "buzzer",
+    "battery"
+  ],
+  "dependencies": [
+    {
+      "owner": "adafruit",
+      "name": "Adafruit SSD1306",
+      "version": "^2.5.18"
+    }
+  ]
+}

@@ -2,8 +2,12 @@
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
 #include <LittleFS.h>
+#include <SmartCube.h>
 #include <WiFiClient.h>
 #include <map>
+
+static constexpr unsigned long WifiConnectionTimeoutMs = 15000;
+static const char WifiConfigFile[] = "/cubeWifiManager";
 
 // Constants for the HTML pages and config file
 static const String beginHtml =
@@ -28,10 +32,6 @@ static const String beginHtml =
     "encodeURIComponent(document.getElementById('pass').value);\">Add "
     "Network</button></td></tr></tbody></table><br/><table><tbody>";
 static const String endHtml = "</tbody></table></body></html>";
-static const String configFile = "/cubeWifiManager";
-
-// Timeout for WiFi connection attempts
-static const unsigned long connectionTimeout = 15000; // 15 seconds
 class cubeWifiManager {
   public:
     // Constructors
@@ -143,7 +143,7 @@ bool cubeWifiManager::tryConnectToSsid(const char* ssid, const char* pass) {
     display.display();
 
     int dotCount = 0;
-    while (millis() - start < connectionTimeout) {
+    while (millis() - start < WifiConnectionTimeoutMs) {
         delay(500);
 
         // Check WiFi connection status
@@ -217,10 +217,10 @@ void cubeWifiManager::createAP() {
         server->handleClient();
         delay(10);
 
-        if (digitalRead(PIN_BTN_L) == HIGH || digitalRead(PIN_BTN_M) == HIGH ||
-            digitalRead(PIN_BTN_R) == HIGH) {
-
-            tone(PIN_BUZZER, 1000, 100);
+        if (digitalRead(SmartCubeConfig::ButtonLeftPin) == SmartCubeConfig::ButtonPressedLevel ||
+            digitalRead(SmartCubeConfig::ButtonMiddlePin) == SmartCubeConfig::ButtonPressedLevel ||
+            digitalRead(SmartCubeConfig::ButtonRightPin) == SmartCubeConfig::ButtonPressedLevel) {
+            SmartCube::beep();
 
             display.clearDisplay();
             display.setCursor(0, 0);
@@ -276,13 +276,10 @@ void cubeWifiManager::removeSsid(String ssid, String password) {
 // Handle file-based config loading
 void cubeWifiManager::readConfig() {
     _ssids.clear();
-    File file = LittleFS.open(configFile, "r");
+    File file = LittleFS.open(WifiConfigFile, "r");
     if (!file) {
         display.clearDisplay();
         display.setCursor(0, 0);
-        display.println("Config not found");
-        display.display();
-        return;
     }
 
     while (file.available()) {
@@ -297,7 +294,7 @@ void cubeWifiManager::readConfig() {
 
 // Handle file-based config saving
 void cubeWifiManager::writeConfig() {
-    File file = LittleFS.open(configFile, "w");
+    File file = LittleFS.open(WifiConfigFile, "w");
     for (const auto& item : _ssids) {
         file.println(item.first);
         file.println(item.second);
@@ -307,7 +304,7 @@ void cubeWifiManager::writeConfig() {
 
 // Reset configuration
 void cubeWifiManager::reset() {
-    LittleFS.remove(configFile);
+    LittleFS.remove(WifiConfigFile);
     _ssids.clear();
 }
 

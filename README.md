@@ -5,9 +5,12 @@ a consistent, pinned way to run PlatformIO on Windows and Linux; you do not
 need to install PlatformIO or Python yourself.
 
 The firmware project is configured in `platformio.ini`, with its application
-and reusable SmartCube code under `project/pio`. The repository's main purpose
-is developing convenient PlatformIO/Arduino libraries for reuse in future
-projects.
+under `project/pio` and the reusable SmartCube PlatformIO library under
+`project/library`. The library provides display management, battery status,
+non-blocking buzzer sounds, and debounced click/long-click events for three
+buttons. Its `SmartCube::Controller` coordinates component initialization and
+the display/button event loop. Hardware and timing defaults are centralized in
+`SmartCubeConfig.h`.
 
 ## Prerequisite
 

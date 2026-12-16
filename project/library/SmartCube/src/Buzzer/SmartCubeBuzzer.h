@@ -1,0 +1,32 @@
+#pragma once
+
+#include <Arduino.h>
+
+#include "../SmartCubeConfig.h"
+
+namespace SmartCube {
+
+class Buzzer {
+  public:
+    explicit Buzzer(uint8_t pin = SmartCubeConfig::BuzzerPin);
+
+    void begin();
+    void beep(unsigned int frequencyHz = SmartCubeConfig::BeepFrequencyHz,
+              unsigned long durationMs = SmartCubeConfig::BeepDurationMs);
+
+  private:
+    uint8_t _pin;
+};
+
+inline void beep(unsigned int frequencyHz = SmartCubeConfig::BeepFrequencyHz,
+                 unsigned long durationMs = SmartCubeConfig::BeepDurationMs) {
+    static Buzzer defaultBuzzer;
+    static bool initialized = false;
+    if (!initialized) {
+        defaultBuzzer.begin();
+        initialized = true;
+    }
+    defaultBuzzer.beep(frequencyHz, durationMs);
+}
+
+} // namespace SmartCube
