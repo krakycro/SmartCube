@@ -59,6 +59,12 @@ void Display::setRuntimeConfiguration(uint8_t contrast, unsigned long refreshInt
     }
 }
 
+void Display::refreshNow() {
+    if (_ready) {
+        refresh(millis());
+    }
+}
+
 void Display::update() {
     if (!_ready) {
         return;

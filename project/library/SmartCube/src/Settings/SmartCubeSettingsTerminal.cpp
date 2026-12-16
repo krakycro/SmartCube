@@ -45,6 +45,22 @@ Settings SettingsTerminal::load(Display& display) const {
     return settings;
 }
 
+void SettingsTerminal::save(Display& display, const Settings& settings) const {
+    SettingsStore store;
+    showMessage(display, "Settings", "Saving...", SmartCubeConfig::SettingsSaveStatusDurationMs);
+
+    const bool saved = LittleFS.begin() && store.save(LittleFS, settings);
+    if (saved) {
+        showMessage(display, "Settings", "Saved", SmartCubeConfig::SettingsSaveStatusDurationMs);
+    } else {
+        Serial.println("Could not save SmartCube settings before restart");
+        showMessage(display, "Settings", "Save failed",
+                    SmartCubeConfig::SettingsSaveStatusDurationMs);
+    }
+
+    showMessage(display, "System", "Restarting...", SmartCubeConfig::SettingsSaveStatusDurationMs);
+}
+
 void SettingsTerminal::showSettings(Display& display, const Settings& settings,
                                     const char* source) const {
     display.clearDisplay();
@@ -76,19 +92,19 @@ void SettingsTerminal::showSettings(Display& display, const Settings& settings,
     display.print('-');
     display.print(settings.batteryVoltageMaximum, 1);
     display.println('V');
-    display.update();
+    display.refreshNow();
     delay(SmartCubeConfig::SettingsScreenDurationMs);
 }
 
 void SettingsTerminal::showMessage(Display& display, const char* title,
-                                   const char* message) const {
+                                   const char* message, unsigned long durationMs) const {
     display.clearDisplay();
     display.setCursor(0, 0);
     display.println("SmartCube");
     display.println(title);
     display.println(message);
-    display.update();
-    delay(SmartCubeConfig::SettingsLogMessageDurationMs);
+    display.refreshNow();
+    delay(durationMs);
 }
 
 } // namespace SmartCube

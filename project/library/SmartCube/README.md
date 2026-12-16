@@ -71,13 +71,15 @@ The display checks its configured I2C address and retries initialization; if
 it still fails, the controller signals failure through the buzzer and returns
 `false`. Use `cube.begin(settings)` to bypass LittleFS and provide settings
 directly. The startup log message and settings-summary durations are controlled
-by `SettingsLogMessageDurationMs` and `SettingsScreenDurationMs`.
+by `SettingsLogMessageDurationMs` and `SettingsScreenDurationMs`; save and
+restart messages stay visible for `SettingsSaveStatusDurationMs`.
 
 `cube.run(renderer)` repeatedly polls buttons and invokes the renderer at the
 configured display refresh frequency. The renderer draws into the display
-buffer and returns `true` to continue or `false` to exit the run loop. If you
-manage your own loop, call `cube.update()` frequently to service buttons and
-refresh the display when due.
+buffer and returns `true` to continue. Returning `false` saves the active
+settings through the Settings terminal and restarts the ESP8266. If you manage
+your own loop, call `cube.update()` frequently to service buttons and refresh
+the display when due.
 
 The display remains independent of buttons. Access each component through
 `cube.display()`, `cube.buttons()`, and `cube.buzzer()`.

@@ -14,6 +14,7 @@ class Display : public Adafruit_SSD1306 {
                unsigned long refreshIntervalMs =
                    SmartCubeConfig::DisplayRefreshIntervalMs);
     void setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs);
+    void refreshNow();
     void update();
 
   private:

@@ -5,6 +5,7 @@ struct CubeDemoState {
     bool rotating = true;
     bool showVersion = false;
     SmartCube::Buzzer* buzzer = nullptr;
+    bool shutdownRequested = false;
 };
 
 inline void handleCubeDemoClick(SmartCube::ButtonId button, void* context) {
@@ -26,8 +27,8 @@ inline void handleCubeDemoClick(SmartCube::ButtonId button, void* context) {
 inline void handleCubeDemoLongClick(SmartCube::ButtonId button, void* context) {
     if (button == SmartCube::ButtonId::Middle) {
         CubeDemoState& state = *static_cast<CubeDemoState*>(context);
-        state.showVersion = !state.showVersion;
         state.buzzer->beep(1400);
+        state.shutdownRequested = true;
     }
 }
 
@@ -41,9 +42,7 @@ inline bool interactiveCubeDemo(SmartCube::Controller& controller) {
     static CubeDemoState state;
     state.buzzer = &controller.buzzer();
 
-    if (buttons.isPressed(SmartCube::ButtonId::Left) &&
-        buttons.isPressed(SmartCube::ButtonId::Middle) &&
-        buttons.isPressed(SmartCube::ButtonId::Right)) {
+    if (state.shutdownRequested) {
         buttons.clearHandlers();
         return false;
     }
@@ -76,7 +75,8 @@ inline bool interactiveCubeDemo(SmartCube::Controller& controller) {
             angle += state.speed;
         }
 
-        const SmartCube::BatteryStatus battery = SmartCube::readBatteryStatus();
+        const SmartCube::BatteryStatus battery =
+            SmartCube::readBatteryStatus(controller.settings());
         display.setCursor(0, 55);
         display.print("Battery:");
         display.setCursor(66, 55);

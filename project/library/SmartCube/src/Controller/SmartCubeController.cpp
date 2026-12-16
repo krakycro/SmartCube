@@ -1,3 +1,5 @@
+#include <Esp.h>
+
 #include "SmartCubeController.h"
 #include "../Settings/SmartCubeSettingsTerminal.h"
 
@@ -67,6 +69,9 @@ bool Controller::run(FrameRenderer renderFrame) {
             _display.update();
             _lastFrameAt = millis();
             if (!keepRunning) {
+                SettingsTerminal settingsTerminal;
+                settingsTerminal.save(_display, _settings);
+                ESP.restart();
                 return true;
             }
         }
