@@ -5,4 +5,7 @@
 #include "Buzzer/SmartCubeBuzzer.h"
 #include "Controller/SmartCubeController.h"
 #include "Display/SmartCubeDisplay.h"
+#include "Settings/SmartCubeSettings.h"
+#include "Settings/SmartCubeSettingsStore.h"
+#include "Settings/SmartCubeSettingsTerminal.h"
 #include "SmartCubeConfig.h"

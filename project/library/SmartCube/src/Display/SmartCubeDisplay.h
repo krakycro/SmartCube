@@ -10,13 +10,17 @@ class Display : public Adafruit_SSD1306 {
   public:
     Display();
 
-    bool begin();
+    bool begin(uint8_t contrast = SmartCubeConfig::OledContrast,
+               unsigned long refreshIntervalMs =
+                   SmartCubeConfig::DisplayRefreshIntervalMs);
+    void setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs);
     void update();
 
   private:
     void refresh(unsigned long now);
 
     unsigned long _lastRefreshAt;
+    unsigned long _refreshIntervalMs;
     bool _ready;
     bool _refreshed;
 };

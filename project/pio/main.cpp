@@ -7,11 +7,12 @@
 SmartCube::Controller smartCube;
 
 void setup() {
+    Serial.begin(115200);
+
     if (!smartCube.begin()) {
         for (;;)
             delay(1000);
     }
-    smartCube.display().setCursor(0, 0);
     smartCube.update();
 }
 

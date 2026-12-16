@@ -16,6 +16,8 @@ static constexpr unsigned long DisplayRefreshIntervalMs = 1000UL / DisplayRefres
 static constexpr unsigned long DisplayPollIntervalMs = 1;
 static constexpr uint8_t DisplayBeginAttempts = 3;
 static constexpr unsigned long DisplayBeginRetryDelayMs = 250;
+static constexpr unsigned long SettingsLogMessageDurationMs = 250;
+static constexpr unsigned long SettingsScreenDurationMs = 2000;
 static constexpr uint8_t BeginFailureBeepCount = 3;
 static constexpr unsigned long BeginFailureBeepPauseMs = 200;
 

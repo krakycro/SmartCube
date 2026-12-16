@@ -11,11 +11,15 @@ class Buzzer {
     explicit Buzzer(uint8_t pin = SmartCubeConfig::BuzzerPin);
 
     void begin();
-    void beep(unsigned int frequencyHz = SmartCubeConfig::BeepFrequencyHz,
-              unsigned long durationMs = SmartCubeConfig::BeepDurationMs);
+    void setDefaultBeep(unsigned int frequencyHz, unsigned long durationMs);
+    void beep();
+    void beep(unsigned int frequencyHz);
+    void beep(unsigned int frequencyHz, unsigned long durationMs);
 
   private:
     uint8_t _pin;
+    unsigned int _defaultFrequencyHz;
+    unsigned long _defaultDurationMs;
 };
 
 inline void beep(unsigned int frequencyHz = SmartCubeConfig::BeepFrequencyHz,

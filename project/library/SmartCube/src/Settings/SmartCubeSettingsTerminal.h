@@ -1,0 +1,18 @@
+#pragma once
+
+#include "SmartCubeSettings.h"
+
+namespace SmartCube {
+
+class Display;
+
+class SettingsTerminal {
+  public:
+    Settings load(Display& display) const;
+    void showSettings(Display& display, const Settings& settings, const char* source) const;
+
+  private:
+    void showMessage(Display& display, const char* title, const char* message) const;
+};
+
+} // namespace SmartCube

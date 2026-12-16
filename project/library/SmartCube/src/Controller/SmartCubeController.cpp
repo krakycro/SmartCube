@@ -1,19 +1,48 @@
 #include "SmartCubeController.h"
+#include "../Settings/SmartCubeSettingsTerminal.h"
 
 namespace SmartCube {
 
 bool Controller::begin() {
-    _ready = false;
-    _buzzer.begin();
-    _buttons.begin();
+    return beginWithSettings(Settings{}, true);
+}
 
-    if (!_display.begin()) {
+bool Controller::begin(const Settings& settings) {
+    return beginWithSettings(settings, false);
+}
+
+bool Controller::beginWithSettings(const Settings& settings, bool loadFromFilesystem) {
+    _ready = false;
+    if (!settings.isValid()) {
+        return false;
+    }
+
+    _settings = settings;
+    _buzzer.setDefaultBeep(_settings.beepFrequencyHz, _settings.beepDurationMs);
+    _buzzer.begin();
+
+    if (!_display.begin(_settings.displayContrast, _settings.displayRefreshIntervalMs())) {
         for (uint8_t beep = 0; beep < SmartCubeConfig::BeginFailureBeepCount; ++beep) {
             _buzzer.beep();
-            delay(SmartCubeConfig::BeepDurationMs + SmartCubeConfig::BeginFailureBeepPauseMs);
+            delay(_settings.beepDurationMs + SmartCubeConfig::BeginFailureBeepPauseMs);
         }
         return false;
     }
+
+    SettingsTerminal settingsTerminal;
+    if (loadFromFilesystem) {
+        _settings = settingsTerminal.load(_display);
+    } else {
+        settingsTerminal.showSettings(_display, _settings, "Provided settings");
+    }
+
+    _display.setRuntimeConfiguration(_settings.displayContrast,
+                                     _settings.displayRefreshIntervalMs());
+    _buzzer.setDefaultBeep(_settings.beepFrequencyHz, _settings.beepDurationMs);
+    _buttons.begin(SmartCubeConfig::ButtonLeftPin, SmartCubeConfig::ButtonMiddlePin,
+                   SmartCubeConfig::ButtonRightPin, SmartCubeConfig::ButtonInputMode,
+                   SmartCubeConfig::ButtonPressedLevel, _settings.buttonDebounceMs,
+                   _settings.buttonLongClickMs);
 
     _lastFrameAt = millis();
     _ready = true;
@@ -33,7 +62,7 @@ bool Controller::run(FrameRenderer renderFrame) {
     while (true) {
         _buttons.update();
         const unsigned long now = millis();
-        if (now - _lastFrameAt >= SmartCubeConfig::DisplayRefreshIntervalMs) {
+        if (now - _lastFrameAt >= _settings.displayRefreshIntervalMs()) {
             const bool keepRunning = renderFrame(*this);
             _display.update();
             _lastFrameAt = millis();
@@ -45,16 +74,12 @@ bool Controller::run(FrameRenderer renderFrame) {
     }
 }
 
-Display& Controller::display() {
-    return _display;
-}
+Display& Controller::display() { return _display; }
 
-ButtonController& Controller::buttons() {
-    return _buttons;
-}
+ButtonController& Controller::buttons() { return _buttons; }
 
-Buzzer& Controller::buzzer() {
-    return _buzzer;
-}
+Buzzer& Controller::buzzer() { return _buzzer; }
+
+const Settings& Controller::settings() const { return _settings; }
 
 } // namespace SmartCube

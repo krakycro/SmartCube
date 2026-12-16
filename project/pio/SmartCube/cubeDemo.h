@@ -65,7 +65,7 @@ inline bool interactiveCubeDemo(SmartCube::Controller& controller) {
         display.setCursor(40, 18);
         display.println("version");
         display.setCursor(52, 28);
-        display.println("1.2");
+        display.println("2.0");
         display.drawLine(0, 40, SmartCubeConfig::ScreenWidth, 40, WHITE);
         display.setCursor(0, 44);
         display.println("by besna_shnita");

@@ -8,11 +8,13 @@ Display::Display()
     : Adafruit_SSD1306(SmartCubeConfig::ScreenWidth, SmartCubeConfig::ScreenHeight, &Wire,
                        SmartCubeConfig::OledResetPin),
       _lastRefreshAt(0),
+      _refreshIntervalMs(SmartCubeConfig::DisplayRefreshIntervalMs),
       _ready(false),
       _refreshed(false) {}
 
-bool Display::begin() {
+bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs) {
     _ready = false;
+    _refreshIntervalMs = refreshIntervalMs;
     Wire.begin();
     Wire.setClock(SmartCubeConfig::I2cClockHz);
 
@@ -38,7 +40,7 @@ bool Display::begin() {
 
     setRotation(SmartCubeConfig::OledRotation);
     ssd1306_command(SSD1306_SETCONTRAST);
-    ssd1306_command(SmartCubeConfig::OledContrast);
+    ssd1306_command(contrast);
     setTextSize(1);
     setTextColor(SSD1306_WHITE);
     clearDisplay();
@@ -49,13 +51,21 @@ bool Display::begin() {
     return true;
 }
 
+void Display::setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs) {
+    _refreshIntervalMs = refreshIntervalMs;
+    if (_ready) {
+        ssd1306_command(SSD1306_SETCONTRAST);
+        ssd1306_command(contrast);
+    }
+}
+
 void Display::update() {
     if (!_ready) {
         return;
     }
 
     const unsigned long now = millis();
-    if (!_refreshed || now - _lastRefreshAt >= SmartCubeConfig::DisplayRefreshIntervalMs) {
+    if (!_refreshed || now - _lastRefreshAt >= _refreshIntervalMs) {
         refresh(now);
     }
 }

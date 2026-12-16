@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include "../SmartCubeConfig.h"
+#include "../Settings/SmartCubeSettings.h"
 
 namespace SmartCube {
 
@@ -11,30 +12,42 @@ struct BatteryStatus {
     uint8_t percentage;
 };
 
-inline float readBatteryVoltage() {
+inline float readBatteryVoltage(const Settings& settings) {
     const float adcVoltage =
         (analogRead(SmartCubeConfig::BatteryAdcPin) / SmartCubeConfig::BatteryAdcMaximum) *
         SmartCubeConfig::BatteryAdcReferenceVoltage;
     return adcVoltage *
-           (SmartCubeConfig::BatteryDividerTopOhms + SmartCubeConfig::BatteryDividerBottomOhms) /
-           SmartCubeConfig::BatteryDividerBottomOhms;
+           (settings.batteryDividerTopOhms + settings.batteryDividerBottomOhms) /
+           settings.batteryDividerBottomOhms;
 }
 
-inline uint8_t batteryPercentage(float voltage) {
-    if (voltage >= SmartCubeConfig::BatteryVoltageMaximum) {
+inline float readBatteryVoltage() {
+    return readBatteryVoltage(Settings{});
+}
+
+inline uint8_t batteryPercentage(float voltage, const Settings& settings) {
+    if (voltage >= settings.batteryVoltageMaximum) {
         return 100;
     }
-    if (voltage <= SmartCubeConfig::BatteryVoltageMinimum) {
+    if (voltage <= settings.batteryVoltageMinimum) {
         return 0;
     }
     return static_cast<uint8_t>(
-        (voltage - SmartCubeConfig::BatteryVoltageMinimum) * 100.0f /
-        (SmartCubeConfig::BatteryVoltageMaximum - SmartCubeConfig::BatteryVoltageMinimum));
+        (voltage - settings.batteryVoltageMinimum) * 100.0f /
+        (settings.batteryVoltageMaximum - settings.batteryVoltageMinimum));
+}
+
+inline uint8_t batteryPercentage(float voltage) {
+    return batteryPercentage(voltage, Settings{});
+}
+
+inline BatteryStatus readBatteryStatus(const Settings& settings) {
+    const float voltage = readBatteryVoltage(settings);
+    return {voltage, batteryPercentage(voltage, settings)};
 }
 
 inline BatteryStatus readBatteryStatus() {
-    const float voltage = readBatteryVoltage();
-    return {voltage, batteryPercentage(voltage)};
+    return readBatteryStatus(Settings{});
 }
 
 } // namespace SmartCube
