@@ -1,180 +1,134 @@
-# SmartCube C
+# SmartCube
 
-A minimal C project built with Bazelisk. Bazelisk reads `.bazelversion` and
-downloads the matching Bazel release when needed. On Windows x86-64, Bazel
-fetches the pinned LLVM-MinGW 20261202 toolchain from its public GitHub release
-and uses it to build the sample; no local MSVC or MSYS2 installation is
-required. The archive is SHA-256 verified. Other platforms use their default
-local C toolchain.
+SmartCube is an ESP8266 PlatformIO project managed through Bazel. Bazel provides
+a consistent, pinned way to run PlatformIO on Windows and Linux; you do not
+need to install PlatformIO or Python yourself.
 
-Build and run the sample:
+The firmware project is configured in `platformio.ini`, with its application
+and reusable SmartCube code under `project/pio`. The repository's main purpose
+is developing convenient PlatformIO/Arduino libraries for reuse in future
+projects.
 
-```sh
-bazelisk build //project:hello
-bazelisk run //project:hello
-```
+## Prerequisite
 
-Select an explicit target platform when needed:
+Install **Bazelisk** and make the `bazelisk` command available on your `PATH`.
+Bazelisk reads `.bazelversion` and downloads the required Bazel version
+automatically. See the [Bazelisk installation instructions](https://github.com/bazelbuild/bazelisk#installation).
 
-```sh
-bazelisk build --config=linux //project:hello
-bazelisk build --config=windows //project:hello
-```
-
-The Linux toolchain uses the host's local GCC-compatible tools. The Windows
-toolchain uses the pinned LLVM-MinGW download. Platform files are available at
-`//toolchain:linux_x86_64` and `//toolchain:windows_x86_64`.
-
-On a clean WSL instance, run the **Install WSL Build Utilities** VS Code task
-or execute:
+On Linux, the repository includes an optional installer:
 
 ```sh
-bash tools/install-utilities.sh
-```
-
-VS Code format-on-save is enabled for Starlark files. This optional feature
-requires the Bazel VS Code extension and a manual `buildifier` executable on
-`PATH`; the VS Code setting does not download Buildifier automatically. It can
-be disabled by setting `editor.formatOnSave` to `false` for `[starlark]`.
-
-Check or fix Bazel/Starlark formatting:
-
-```sh
-bazelisk test //:buildifier.check
-bazelisk run //:buildifier.fix
-```
-
-Buildifier 10.3.0 is downloaded as a pinned Bazel external tool for the Linux
-or Windows host platform and verified by SHA-256.
-
-To enable VS Code format-on-save, run the **Install Buildifier** task or execute:
-
-```sh
-bash tools/install-buildifier.sh
-```
-
-On Windows:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass `
-  -File .\tools\install-buildifier.ps1
-```
-
-## C and C++ formatting
-
-The repository uses [.clang-format](.clang-format) for C
-and C++ sources. The utility installer installs `clang-format` and ensures it
-is available on `PATH`.
-
-On Ubuntu/WSL:
-
-```sh
-sudo apt install clang-format
-```
-
-On Windows:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass `
-  -File .\tools\install-utilities.ps1
-```
-
-The Windows utility installer does not install the full LLVM suite. It copies
-the small `clang-format.exe` bundled with the `ms-vscode.cpptools` extension
-to `%LOCALAPPDATA%\SmartCube\bin` and adds that directory to the user `PATH`.
-Install the C/C++ extension first if it is not already present.
-
-VS Code format-on-save uses the recommended `ms-vscode.cpptools` extension,
-which is configured to use `clang-format` from `PATH` on Linux/WSL and Windows.
-Disable C or C++ formatting by setting `editor.formatOnSave` to `false` for
-`[c]` or `[cpp]` in workspace settings.
-
-On Linux, run the **Install Bazelisk (Linux)** task to install the pinned
-Bazelisk 1.27.0 binary in `~/.local/bin`. Python 3.12 is downloaded and
-managed as a Bazel toolchain, like the LLVM-MinGW C/C++ toolchain; no host
-`python3-venv` package is required. Restart VS Code after installation if it
-was already open.
-
-## Clean WSL setup
-
-The project can be built inside WSL or Windows, but firmware upload from WSL
-requires linking the USB serial adapter into WSL.
-
-In Windows PowerShell, running as Administrator, install USBIPD-WIN once:
-
-```powershell
-winget install --interactive --exact dorssel.usbipd-win
-```
-
-The repository also provides this installer as **Install Windows Build Utilities**
-or:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass `
-  -File .\tools\install-utilities.ps1
-```
-
-Close and reopen PowerShell if `usbipd` is not found. List Windows USB devices
-and identify the ESP8266 or USB-to-UART adapter:
-
-```powershell
-usbipd list
-```
-
-Using its BUSID, bind and attach it to WSL:
-
-```powershell
-usbipd bind --busid <BUSID>
-usbipd attach --wsl --busid <BUSID>
-```
-
-The device may need to be detached and reattached after reconnecting the
-board or restarting WSL. In WSL, verify that the serial device appeared:
-
-```sh
-ls -l /dev/ttyUSB* /dev/ttyACM* 2>/dev/null
-bazelisk run --config=linux //:pio -- upload /dev/ttyUSB0
-```
-
-Replace `/dev/ttyUSB0` with the detected device. Install the serial utilities
-and permission setup on a clean WSL instance:
-
-```sh
-bash tools/install-utilities.sh
 bash tools/install-bazelisk.sh
-sudo usermod -aG dialout "$USER"
 ```
 
-Restart WSL after changing the `dialout` group membership:
+Open a new terminal if needed so the installed command is available.
+
+## Build the firmware
+
+Run commands from the repository root.
+
+**Windows PowerShell:**
 
 ```powershell
-wsl --shutdown
+bazelisk run --config=windows //:pio -- build
 ```
 
-If `dialout` membership is not available, serial access may need to be granted
-temporarily with `sudo`; do not run the normal build under `sudo`. USBIPD-WIN
-must remain attached to Windows WSL, while the build and upload commands run
-inside WSL.
-
-## PlatformIO wrapper
-
-The experimental PlatformIO wrapper is downloaded through Bazel's Python
-dependency manager. PlatformIO Core is pinned to 6.2.0 and Python 3.12 is used.
-The ESP8266 platform and libraries are also pinned in `platformio.ini`.
-
-Build the firmware:
+**Linux:**
 
 ```sh
 bazelisk run --config=linux //:pio -- build
 ```
 
-Upload on Linux/WSL:
+On its first run, Bazel and PlatformIO download their pinned dependencies.
+Subsequent runs reuse the local caches.
+
+## Upload to the board
+
+Connect the ESP8266 and use its serial port.
+
+**Windows:** Find the port in Device Manager under **Ports (COM & LPT)**, then
+pass it to the upload command. For example:
+
+```powershell
+bazelisk run --config=windows //:pio -- upload COM3
+```
+
+**Linux:** Find the serial device (commonly `/dev/ttyUSB0` or `/dev/ttyACM0`)
+and pass that path:
 
 ```sh
 bazelisk run --config=linux //:pio -- upload /dev/ttyUSB0
 ```
 
-The actual firmware compilation remains owned by PlatformIO/SCons. Bazel
-downloads and launches PIO Core, while PIO downloads target-specific native
-packages, compilers, frameworks, and libraries into its local PlatformIO
-storage.
+Replace the example port with the one for your board. On Linux, your user may
+need serial-port permissions (often via the `dialout` group).
+
+### Uploading from WSL
+
+To flash from WSL, install USBIPD-WIN on Windows, then in an Administrator
+PowerShell bind the board once using its BUSID:
+
+```powershell
+usbipd list
+usbipd bind --busid <BUSID>
+```
+
+Attach it to WSL when you want to use it there:
+
+```powershell
+usbipd attach --wsl --busid <BUSID>
+```
+
+In WSL, find the serial device and run the Linux upload command above. In
+`usbipd list`, **Shared** means the device is available to attach; **Attached**
+means it is connected to WSL and unavailable to Windows. Detach it from WSL
+with `usbipd detach --busid <BUSID>` before uploading from Windows.
+
+## What is managed for you
+
+Bazel/Bazelisk manages:
+
+- The Bazel version in `.bazelversion` (currently 8.4.2).
+- Python 3.12 and PlatformIO Core 6.2.0, including the pinned Python
+  dependencies in `platformio_requirements.txt`.
+- Bazel rules and toolchain dependencies declared in `MODULE.bazel`.
+- Buildifier 10.3.0 for the Bazel formatting and check targets.
+- The LLVM 23.1.5 and Windows LLVM-MinGW 20261202 C/C++ toolchains declared
+  for other Bazel targets; these are not used to compile the ESP8266 firmware.
+
+PlatformIO, configured by `platformio.ini`, manages the firmware-specific
+packages: ESP8266 platform 4.2.1, the Arduino framework, compiler/upload tools,
+and the libraries for the `d1_mini_lite` environment (ArduinoJson 7.4.3,
+Adafruit SSD1306 2.5.18, and NTPClient 3.2.1). These are separate from the
+Bazel C/C++ toolchains.
+
+## Editor and formatting setup
+
+VS Code format-on-save is configured for C/C++ and Starlark. The recommended
+extensions are listed in `.vscode/extensions.json`. For format-on-save, install
+the local formatter tools manually; they are not installed automatically by
+opening the workspace.
+
+Run the matching scripts from the repository root:
+
+| Tool | Windows PowerShell | Linux |
+| --- | --- | --- |
+| Buildifier | `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install-buildifier.ps1` | `bash tools/install-buildifier.sh` |
+| clang-format and utilities | `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install-utilities.ps1` | `bash tools/install-utilities.sh` |
+
+The Windows utilities script requires Administrator PowerShell and installs
+USBIPD-WIN as well as making `clang-format` available. It obtains
+`clang-format.exe` from the Microsoft C/C++ VS Code extension, so install that
+extension first. On Linux, the utilities script installs `clang-format` and
+other basic packages through `apt`.
+
+The Buildifier scripts install the formatter on `PATH` for VS Code. Bazel also
+downloads its pinned Buildifier when running the repository's Bazel formatting
+targets. Restart VS Code after installing tools if it does not detect them.
+
+Check or fix Bazel/Starlark formatting with:
+
+```sh
+bazelisk test //:buildifier.check
+bazelisk run //:buildifier.fix
+```

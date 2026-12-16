@@ -1,19 +1,39 @@
-#include <ESP8266WiFi.h>
-#include <WiFiClient.h>
-#include <ESP8266WebServer.h>
-#include <LittleFS.h>
 #include <DNSServer.h>
+#include <ESP8266WebServer.h>
+#include <ESP8266WiFi.h>
+#include <LittleFS.h>
+#include <WiFiClient.h>
 #include <map>
 
 // Constants for the HTML pages and config file
-static const String beginHtml = "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>SmartCube Configure</title><style>body{font-family:Arial,sans-serif;background-color:#f4f4f9;color:#333;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}.container{width:100%;max-width:300px;padding:20px;background:#fff;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.2);box-sizing:border-box}h2{margin-top:0;text-align:center;color:#0073e6}label{display:block;margin-bottom:5px;font-weight:bold}input[type='text'],input[type='password']{width:100%;padding:8px;margin-bottom:15px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}button{width:100%;padding:10px;background-color:#0073e6;color:white;border:none;border-radius:4px;cursor:pointer;font-size:16px}button:hover{background-color:#005bb5}table{width:100%;margin-top:20px}td{padding:5px;text-align:left}</style></head><body><div class='container'><h2>Configure AP</h2><table><tbody><tr><td><label for='ssid'>SSID</label></td><td><input id='ssid' type='text' placeholder='Enter SSID'/></td></tr><tr><td><label for='pass'>Password</label></td><td><input id='pass' type='password' placeholder='Enter Password'/></td></tr><tr><td colspan='2'><button onclick=\"location.href = '/add?ssid=' + encodeURIComponent(document.getElementById('ssid').value) + '&pass=' + encodeURIComponent(document.getElementById('pass').value);\">Add Network</button></td></tr></tbody></table><br/><table><tbody>";
+static const String beginHtml =
+    "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' "
+    "content='width=device-width, initial-scale=1.0'><title>SmartCube "
+    "Configure</"
+    "title><style>body{font-family:Arial,sans-serif;background-color:#f4f4f9;color:#333;display:"
+    "flex;align-items:center;justify-content:center;height:100vh;margin:0}.container{width:100%;"
+    "max-width:300px;padding:20px;background:#fff;border-radius:10px;box-shadow:0 4px 8px "
+    "rgba(0,0,0,0.2);box-sizing:border-box}h2{margin-top:0;text-align:center;color:#0073e6}label{"
+    "display:block;margin-bottom:5px;font-weight:bold}input[type='text'],input[type='password']{"
+    "width:100%;padding:8px;margin-bottom:15px;border:1px solid "
+    "#ccc;border-radius:4px;box-sizing:border-box}button{width:100%;padding:10px;background-color:#"
+    "0073e6;color:white;border:none;border-radius:4px;cursor:pointer;font-size:16px}button:hover{"
+    "background-color:#005bb5}table{width:100%;margin-top:20px}td{padding:5px;text-align:left}</"
+    "style></head><body><div class='container'><h2>Configure AP</h2><table><tbody><tr><td><label "
+    "for='ssid'>SSID</label></td><td><input id='ssid' type='text' placeholder='Enter "
+    "SSID'/></td></tr><tr><td><label for='pass'>Password</label></td><td><input id='pass' "
+    "type='password' placeholder='Enter Password'/></td></tr><tr><td colspan='2'><button "
+    "onclick=\"location.href = '/add?ssid=' + "
+    "encodeURIComponent(document.getElementById('ssid').value) + '&pass=' + "
+    "encodeURIComponent(document.getElementById('pass').value);\">Add "
+    "Network</button></td></tr></tbody></table><br/><table><tbody>";
 static const String endHtml = "</tbody></table></body></html>";
 static const String configFile = "/cubeWifiManager";
 
 // Timeout for WiFi connection attempts
 static const unsigned long connectionTimeout = 15000; // 15 seconds
 class cubeWifiManager {
-public:
+  public:
     // Constructors
     cubeWifiManager(Adafruit_SSD1306& display);
     cubeWifiManager(String ssid, String pass, bool hidden, Adafruit_SSD1306& display);
@@ -23,15 +43,15 @@ public:
     void reset();
     void addSsid(String ssid, String password);
     void removeSsid(String ssid, String password);
-    
-private:
+
+  private:
     // Private members
     Adafruit_SSD1306& display;
     std::unique_ptr<ESP8266WebServer> server;
     std::map<String, String> _ssids;
     String _ssid, _pass;
     bool _hidden;
-    
+
     // Private methods
     void init(String ssid, String pass, bool hidden);
     bool tryConnectToSsid(const char* ssid, const char* pass);
@@ -50,16 +70,16 @@ private:
 void cubeWifiManager::init(String ssid, String pass, bool hidden) {
     // Ensure password meets minimum length
     if (pass != "" && pass.length() < 8) {
-            display.clearDisplay();
-            display.setCursor(0, 0);
-            display.println("Password too short");
-            display.display(); 
-            pass = "8characters";
+        display.clearDisplay();
+        display.setCursor(0, 0);
+        display.println("Password too short");
+        display.display();
+        pass = "8characters";
     }
-    
+
     // Get the last 4 characters of the MAC address
     String macAddress = WiFi.macAddress();
-    String macSuffix = macAddress.substring(macAddress.length() - 5); 
+    String macSuffix = macAddress.substring(macAddress.length() - 5);
     macSuffix.replace(":", "");
 
     // Set default SSID if none provided
@@ -67,13 +87,12 @@ void cubeWifiManager::init(String ssid, String pass, bool hidden) {
     _pass = pass;
     _hidden = hidden;
 
-
     // Initialize LittleFS with error handling
     if (!LittleFS.begin()) {
         display.clearDisplay();
         display.setCursor(0, 0);
         display.println("FS init failed");
-        display.display(); 
+        display.display();
     }
 }
 
@@ -82,7 +101,8 @@ cubeWifiManager::cubeWifiManager(Adafruit_SSD1306& display) : display(display) {
     init("", "", false);
 }
 
-cubeWifiManager::cubeWifiManager(String ssid, String pass, bool hidden, Adafruit_SSD1306& display) : display(display) {
+cubeWifiManager::cubeWifiManager(String ssid, String pass, bool hidden, Adafruit_SSD1306& display)
+    : display(display) {
     init(ssid, pass, hidden);
 }
 
@@ -93,7 +113,7 @@ bool cubeWifiManager::start() {
         display.setCursor(0, 0);
         display.println("Using default pass:");
         display.println("8characters");
-        display.display(); 
+        display.display();
     }
     return tryConnect() || (createAP(), false);
 }
@@ -197,7 +217,8 @@ void cubeWifiManager::createAP() {
         server->handleClient();
         delay(10);
 
-        if (digitalRead(PIN_BTN_L) == HIGH || digitalRead(PIN_BTN_M) == HIGH || digitalRead(PIN_BTN_R) == HIGH) {
+        if (digitalRead(PIN_BTN_L) == HIGH || digitalRead(PIN_BTN_M) == HIGH ||
+            digitalRead(PIN_BTN_R) == HIGH) {
 
             tone(PIN_BUZZER, 1000, 100);
 
@@ -206,17 +227,15 @@ void cubeWifiManager::createAP() {
             display.println("Skipping WiFi setup...");
             display.display();
             delay(500);
-            break;  // exit AP mode loop
+            break; // exit AP mode loop
         }
     }
-
 
     // Clean up AP mode and return
     server->stop();
     WiFi.softAPdisconnect(true);
-    WiFi.mode(WIFI_STA);  // back to station mode
+    WiFi.mode(WIFI_STA); // back to station mode
 }
-
 
 // Redirect to AP IP if not accessed directly
 bool cubeWifiManager::redirectToIp() {
@@ -241,7 +260,8 @@ void cubeWifiManager::addSsid(String ssid, String password) {
         server->send(302, "text/plain", "");
     } else {
         // Show error message if connection failed
-        server->send(200, "text/html", "<html><body><h2>Connection failed. Please try again.</h2></body></html>");
+        server->send(200, "text/html",
+                     "<html><body><h2>Connection failed. Please try again.</h2></body></html>");
     }
 }
 
@@ -261,10 +281,10 @@ void cubeWifiManager::readConfig() {
         display.clearDisplay();
         display.setCursor(0, 0);
         display.println("Config not found");
-        display.display(); 
+        display.display();
         return;
     }
-    
+
     while (file.available()) {
         String ssid = file.readStringUntil('\n');
         ssid.trim();
@@ -291,7 +311,7 @@ void cubeWifiManager::reset() {
     _ssids.clear();
 }
 
-String urlEncode(const String &str) {
+String urlEncode(const String& str) {
     String encoded = "";
     char c;
     for (size_t i = 0; i < str.length(); i++) {
@@ -309,7 +329,8 @@ String urlEncode(const String &str) {
 }
 
 void cubeWifiManager::handleRoot() {
-    if (redirectToIp()) return;
+    if (redirectToIp())
+        return;
 
     // Scan for available networks
     int n = WiFi.scanNetworks();
@@ -318,7 +339,10 @@ void cubeWifiManager::handleRoot() {
     // Add stored SSIDs to the page
     result += "<h3>Saved Networks</h3>";
     for (const auto& item : _ssids) {
-        result += "<tr><td><button onclick=\"location.href='/remove?ssid=' + escape('" + item.first + "') + '&pass=' + escape('" + item.second + "') \">&times;</button></td><td>" + item.first + "</td><td>-</td><td>" + item.second + "</td></tr>";
+        result += "<tr><td><button onclick=\"location.href='/remove?ssid=' + escape('" +
+                  item.first + "') + '&pass=' + escape('" + item.second +
+                  "') \">&times;</button></td><td>" + item.first + "</td><td>-</td><td>" +
+                  item.second + "</td></tr>";
     }
 
     // Display available WiFi networks
@@ -330,7 +354,9 @@ void cubeWifiManager::handleRoot() {
         bool openNetwork = (WiFi.encryptionType(i) == ENC_TYPE_NONE);
 
         // Show network with button to select
-        result += "<tr><td><button onclick=\"location.href='/select?ssid=" + urlEncode(ssid) + "'\">" + ssid + "</button></td><td>" + (openNetwork ? "(Open)" : "(Secured)") + "</td><td>" + String(rssi) + " dBm</td></tr>";
+        result += "<tr><td><button onclick=\"location.href='/select?ssid=" + urlEncode(ssid) +
+                  "'\">" + ssid + "</button></td><td>" + (openNetwork ? "(Open)" : "(Secured)") +
+                  "</td><td>" + String(rssi) + " dBm</td></tr>";
     }
     result += endHtml;
     server->send(200, "text/html", result);
@@ -351,6 +377,26 @@ void cubeWifiManager::handleRemove() {
 // Add SSID to config and save
 void cubeWifiManager::handleSelect() {
     String ssid = server->arg("ssid");
-    String selectPage = "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>Connect to " + ssid + "</title><style>body{font-family:Arial,sans-serif;background-color:#f4f4f9;color:#333;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}.container{width:100%;max-width:300px;padding:20px;background:#fff;border-radius:10px;box-shadow:0 4px 8px rgba(0,0,0,0.2);box-sizing:border-box}h2{margin-top:0;text-align:center;color:#0073e6}label{display:block;margin-bottom:5px;font-weight:bold}input[type='password']{width:100%;padding:8px;margin-bottom:15px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}button{width:100%;padding:10px;background-color:#0073e6;color:white;border:none;border-radius:4px;cursor:pointer;font-size:16px}button:hover{background-color:#005bb5}</style></head><body><div class='container'><h2>Connect to " + ssid + "</h2><form action='/add' method='get'><input type='hidden' name='ssid' value='" + ssid + "'><label for='pass'>Password:</label><input id='pass' type='password' name='pass' placeholder='Enter Password'><button type='submit'>Connect</button></form></div></body></html>";
+    String selectPage =
+        "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' "
+        "content='width=device-width, initial-scale=1.0'><title>Connect to " +
+        ssid +
+        "</"
+        "title><style>body{font-family:Arial,sans-serif;background-color:#f4f4f9;color:#333;"
+        "display:flex;align-items:center;justify-content:center;height:100vh;margin:0}.container{"
+        "width:100%;max-width:300px;padding:20px;background:#fff;border-radius:10px;box-shadow:0 "
+        "4px 8px "
+        "rgba(0,0,0,0.2);box-sizing:border-box}h2{margin-top:0;text-align:center;color:#0073e6}"
+        "label{display:block;margin-bottom:5px;font-weight:bold}input[type='password']{width:100%;"
+        "padding:8px;margin-bottom:15px;border:1px solid "
+        "#ccc;border-radius:4px;box-sizing:border-box}button{width:100%;padding:10px;background-"
+        "color:#0073e6;color:white;border:none;border-radius:4px;cursor:pointer;font-size:16px}"
+        "button:hover{background-color:#005bb5}</style></head><body><div "
+        "class='container'><h2>Connect to " +
+        ssid + "</h2><form action='/add' method='get'><input type='hidden' name='ssid' value='" +
+        ssid +
+        "'><label for='pass'>Password:</label><input id='pass' type='password' name='pass' "
+        "placeholder='Enter Password'><button "
+        "type='submit'>Connect</button></form></div></body></html>";
     server->send(200, "text/html", selectPage);
 }
