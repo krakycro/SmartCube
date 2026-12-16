@@ -46,6 +46,19 @@
       "problemMatcher": []
     },
     {
+      "label": "Install Bazelisk (Windows)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\install-bazelisk.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "Install Bazelisk (Linux)",
       "type": "shell",
       "command": "bash",

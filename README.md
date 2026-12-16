@@ -13,15 +13,43 @@ projects.
 
 Install **Bazelisk** and make the `bazelisk` command available on your `PATH`.
 Bazelisk reads `.bazelversion` and downloads the required Bazel version
-automatically. See the [Bazelisk installation instructions](https://github.com/bazelbuild/bazelisk#installation).
+automatically. The repository's installers use Bazelisk 1.27.0.
 
-On Linux, the repository includes an optional installer:
+**Windows PowerShell:**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install-bazelisk.ps1
+```
+
+**Linux:**
 
 ```sh
 bash tools/install-bazelisk.sh
 ```
 
-Open a new terminal if needed so the installed command is available.
+On Windows, the installer adds Bazelisk to your user `PATH`. On Linux, it
+installs to `~/.local/bin` and prints a `PATH` update if needed. Open a new
+terminal after installation if the command is not available.
+
+The utility installers are also useful on a clean machine, or when their tools
+are needed for formatting or USB access from WSL. They are optional if the
+required tools are already installed:
+
+**Windows PowerShell (Administrator):**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\install-utilities.ps1
+```
+
+**Linux:**
+
+```sh
+bash tools/install-utilities.sh
+```
+
+The Windows script installs USBIPD-WIN and configures `clang-format` (requires
+the Microsoft C/C++ VS Code extension). The Linux script installs basic
+utilities and `clang-format` through `apt`.
 
 ## Build the firmware
 
