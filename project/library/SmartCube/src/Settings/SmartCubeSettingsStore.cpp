@@ -1,131 +1,65 @@
-#include <errno.h>
-#include <math.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "SmartCubeSettingsStore.h"
 
 namespace SmartCube
 {
+
 namespace
 {
 
 const char *const SettingsFilePath  = "/smartcube.ini";
 const char *const TemporaryFilePath = "/smartcube.ini.tmp";
+const char *const SerialUploadPath  = "/smartcube.ini.upload";
 
-bool parseNumber(const String &value, double &number)
+SettingsLoadResult parseSettings(Stream &source, Settings &settings)
 {
-    const char *start = value.c_str();
-    if (*start == '\0' || *start == '-')
+    Settings loaded;
+    String section;
+    while (source.available())
     {
-        return false;
+        String line = source.readStringUntil('\n');
+        line.trim();
+        if (line.length() == 0 || line[0] == '#' || line[0] == ';')
+        {
+            continue;
+        }
+
+        if (line[0] == '[' && line[line.length() - 1] == ']')
+        {
+            section = line.substring(1, line.length() - 1);
+            section.trim();
+            continue;
+        }
+
+        const int separator = line.indexOf('=');
+        if (separator <= 0)
+        {
+            return SettingsLoadResult::Invalid;
+        }
+
+        String key   = line.substring(0, separator);
+        String value = line.substring(separator + 1);
+        key.trim();
+        value.trim();
+        String qualifiedName = section;
+        if (qualifiedName.length() > 0)
+        {
+            qualifiedName += '.';
+        }
+        qualifiedName += key;
+
+        if (!loaded.setValue(qualifiedName, value))
+        {
+            return SettingsLoadResult::Invalid;
+        }
     }
 
-    char *end           = nullptr;
-    errno               = 0;
-    const double parsed = strtod(start, &end);
-    if (errno == ERANGE || end == start || *end != '\0' || !isfinite(parsed))
+    if (!loaded.isValid())
     {
-        return false;
+        return SettingsLoadResult::Invalid;
     }
 
-    number = parsed;
-    return true;
-}
-
-bool parseInteger(const String &value, unsigned long maximum, unsigned long &number)
-{
-    double parsed = 0.0;
-    if (!parseNumber(value, parsed) || parsed > maximum || parsed != (unsigned long)parsed)
-    {
-        return false;
-    }
-
-    number = (unsigned long)parsed;
-    return true;
-}
-
-bool setValue(Settings &settings, const String &name, const String &value)
-{
-    double number         = 0.0;
-    unsigned long integer = 0;
-
-    if (name == "display.refresh_hz")
-    {
-        if (!parseInteger(value, 60, integer) || integer < 1)
-            return false;
-        settings.displayRefreshFrequencyHz = static_cast<uint8_t>(integer);
-    }
-    else if (name == "display.contrast")
-    {
-        if (!parseInteger(value, 255, integer))
-            return false;
-        settings.displayContrast = static_cast<uint8_t>(integer);
-    }
-    else if (name == "buttons.debounce_ms")
-    {
-        if (!parseInteger(value, 1000, integer))
-            return false;
-        settings.buttonDebounceMs = integer;
-    }
-    else if (name == "buttons.long_click_ms")
-    {
-        if (!parseInteger(value, 10000, integer) || integer < 100)
-            return false;
-        settings.buttonLongClickMs = integer;
-    }
-    else if (name == "buzzer.frequency_hz")
-    {
-        if (!parseInteger(value, 20000, integer) || integer < 20)
-            return false;
-        settings.beepFrequencyHz = static_cast<unsigned int>(integer);
-    }
-    else if (name == "buzzer.duration_ms")
-    {
-        if (!parseInteger(value, 5000, integer) || integer < 1)
-            return false;
-        settings.beepDurationMs = integer;
-    }
-    else if (name == "battery.divider_top_ohms")
-    {
-        if (!parseNumber(value, number) || number <= 0.0 || number > 10000000.0)
-            return false;
-        settings.batteryDividerTopOhms = static_cast<float>(number);
-    }
-    else if (name == "battery.divider_bottom_ohms")
-    {
-        if (!parseNumber(value, number) || number <= 0.0 || number > 10000000.0)
-            return false;
-        settings.batteryDividerBottomOhms = static_cast<float>(number);
-    }
-    else if (name == "battery.voltage_maximum")
-    {
-        if (!parseNumber(value, number) || number <= 0.0 || number > 10.0)
-            return false;
-        settings.batteryVoltageMaximum = static_cast<float>(number);
-    }
-    else if (name == "battery.voltage_minimum")
-    {
-        if (!parseNumber(value, number) || number <= 0.0 || number > 10.0)
-            return false;
-        settings.batteryVoltageMinimum = static_cast<float>(number);
-    }
-    else
-    {
-        return true;
-    }
-
-    return true;
-}
-
-bool writeIntegerLine(Print &file, const char *key, unsigned long value)
-{
-    return file.print(key) == strlen(key) && file.print('=') == 1 && file.println(value) > 0;
-}
-
-bool writeFloatLine(Print &file, const char *key, float value)
-{
-    return file.print(key) == strlen(key) && file.print('=') == 1 && file.println(value, 3) > 0;
+    settings = loaded;
+    return SettingsLoadResult::Loaded;
 }
 
 } // namespace
@@ -148,57 +82,9 @@ SettingsLoadResult SettingsStore::load(fs::FS &filesystem, Settings &settings) c
         return SettingsLoadResult::Invalid;
     }
 
-    Settings loaded;
-    String section;
-    while (file.available())
-    {
-        String line = file.readStringUntil('\n');
-        line.trim();
-        if (line.length() == 0 || line[0] == '#' || line[0] == ';')
-        {
-            continue;
-        }
-
-        if (line[0] == '[' && line[line.length() - 1] == ']')
-        {
-            section = line.substring(1, line.length() - 1);
-            section.trim();
-            continue;
-        }
-
-        const int separator = line.indexOf('=');
-        if (separator <= 0)
-        {
-            file.close();
-            return SettingsLoadResult::Invalid;
-        }
-
-        String key   = line.substring(0, separator);
-        String value = line.substring(separator + 1);
-        key.trim();
-        value.trim();
-        String qualifiedName = section;
-        if (qualifiedName.length() > 0)
-        {
-            qualifiedName += '.';
-        }
-        qualifiedName += key;
-
-        if (!setValue(loaded, qualifiedName, value))
-        {
-            file.close();
-            return SettingsLoadResult::Invalid;
-        }
-    }
+    const SettingsLoadResult result = parseSettings(file, settings);
     file.close();
-
-    if (!loaded.isValid())
-    {
-        return SettingsLoadResult::Invalid;
-    }
-
-    settings = loaded;
-    return SettingsLoadResult::Loaded;
+    return result;
 }
 
 bool SettingsStore::save(fs::FS &filesystem, const Settings &settings) const
@@ -214,17 +100,7 @@ bool SettingsStore::save(fs::FS &filesystem, const Settings &settings) const
         return false;
     }
 
-    bool written = file.println("[display]") > 0 &&
-                   writeIntegerLine(file, "refresh_hz", settings.displayRefreshFrequencyHz) &&
-                   writeIntegerLine(file, "contrast", settings.displayContrast) && file.println("[buttons]") > 0 &&
-                   writeIntegerLine(file, "debounce_ms", settings.buttonDebounceMs) &&
-                   writeIntegerLine(file, "long_click_ms", settings.buttonLongClickMs) &&
-                   file.println("[buzzer]") > 0 && writeIntegerLine(file, "frequency_hz", settings.beepFrequencyHz) &&
-                   writeIntegerLine(file, "duration_ms", settings.beepDurationMs) && file.println("[battery]") > 0 &&
-                   writeFloatLine(file, "divider_top_ohms", settings.batteryDividerTopOhms) &&
-                   writeFloatLine(file, "divider_bottom_ohms", settings.batteryDividerBottomOhms) &&
-                   writeFloatLine(file, "voltage_maximum", settings.batteryVoltageMaximum) &&
-                   writeFloatLine(file, "voltage_minimum", settings.batteryVoltageMinimum);
+    const bool written = settings.writeIni(file);
     file.close();
 
     if (!written)
@@ -245,6 +121,73 @@ bool SettingsStore::save(fs::FS &filesystem, const Settings &settings) const
         return false;
     }
 
+    return true;
+}
+
+bool SettingsStore::receive(fs::FS &filesystem, Stream &source, size_t size, Settings &settings) const
+{
+    if (size == 0 || size > SmartCubeConfig::SerialSettingsUploadMaxBytes)
+    {
+        return false;
+    }
+
+    File upload = filesystem.open(SerialUploadPath, "w");
+    if (!upload)
+    {
+        return false;
+    }
+
+    size_t received             = 0;
+    unsigned long lastByteAt    = millis();
+    bool writeSucceeded         = true;
+    while (received < size)
+    {
+        if (source.available())
+        {
+            const int value = source.read();
+            if (value < 0 || upload.write(static_cast<uint8_t>(value)) != 1)
+            {
+                writeSucceeded = false;
+                break;
+            }
+            ++received;
+            lastByteAt = millis();
+        }
+        else if (millis() - lastByteAt >= SmartCubeConfig::SerialSettingsUploadTimeoutMs)
+        {
+            writeSucceeded = false;
+            break;
+        }
+        else
+        {
+            delay(1);
+        }
+    }
+    upload.close();
+
+    if (!writeSucceeded)
+    {
+        filesystem.remove(SerialUploadPath);
+        return false;
+    }
+
+    File staged = filesystem.open(SerialUploadPath, "r");
+    if (!staged)
+    {
+        filesystem.remove(SerialUploadPath);
+        return false;
+    }
+
+    Settings loaded;
+    const SettingsLoadResult result = parseSettings(staged, loaded);
+    staged.close();
+    filesystem.remove(SerialUploadPath);
+    if (result != SettingsLoadResult::Loaded || !save(filesystem, loaded))
+    {
+        return false;
+    }
+
+    settings = loaded;
     return true;
 }
 

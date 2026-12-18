@@ -13,6 +13,8 @@ struct Settings
     bool isValid() const;
     unsigned long displayRefreshIntervalMs() const;
     void print(Display &display) const;
+    bool setValue(const String &name, const String &value);
+    bool writeIni(Print &output) const;
 
     uint8_t displayRefreshFrequencyHz;
     uint8_t displayContrast;

@@ -61,6 +61,11 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
 
 void Controller::update()
 {
+    SettingsTerminal settingsTerminal;
+    if (settingsTerminal.pollSerialUpload(_display, _settings))
+    {
+        this->begin(_settings);
+    }
     _buttons.update();
     _display.update();
 }
@@ -74,6 +79,11 @@ bool Controller::run(FrameRenderer renderFrame)
 
     while (true)
     {
+        SettingsTerminal settingsTerminal;
+        if (settingsTerminal.pollSerialUpload(_display, _settings))
+        {
+            this->begin(_settings);
+        }
         _buttons.update();
         const unsigned long now = millis();
         if (now - _lastFrameAt >= _settings.displayRefreshIntervalMs())

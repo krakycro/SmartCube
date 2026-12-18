@@ -73,6 +73,39 @@ bazelisk run --config=linux //:pio -- build
 On its first run, Bazel and PlatformIO download their pinned dependencies.
 Subsequent runs reuse the local caches.
 
+## Generate SmartCube settings
+
+The checked-in LittleFS file at `project/pio/data/smartcube.ini` can be
+regenerated from the runtime defaults in `SmartCubeConfig.h`:
+
+```sh
+bazelisk run //:generate_smartcube_ini
+```
+
+This overwrites the checked-in INI with generated defaults.
+
+## Update only SmartCube settings
+
+The firmware can receive a settings file over USB serial without reflashing the
+LittleFS partition. First flash firmware that includes the serial settings
+receiver, then keep the board running and run:
+
+**Windows PowerShell:**
+
+```powershell
+bazelisk run --config=windows //:upload_smartcube_ini -- COM3
+```
+
+**Linux:**
+
+```sh
+bazelisk run --config=linux //:upload_smartcube_ini -- /dev/ttyUSB0
+```
+
+The command sends `project/pio/data/smartcube.ini`, validates it on the device,
+writes only `/smartcube.ini`, and restarts the board. It does not replace other
+LittleFS files. Do not run it while another program is using the serial port.
+
 ## Upload to the board
 
 Connect the ESP8266 and use its serial port.

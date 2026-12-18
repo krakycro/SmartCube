@@ -21,6 +21,7 @@ class SettingsStore
 
     SettingsLoadResult load(fs::FS &filesystem, Settings &settings) const;
     bool save(fs::FS &filesystem, const Settings &settings) const;
+    bool receive(fs::FS &filesystem, Stream &source, size_t size, Settings &settings) const;
 };
 
 } // namespace SmartCube

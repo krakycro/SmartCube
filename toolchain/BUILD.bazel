@@ -17,6 +17,21 @@ py_binary(
     ],
 )
 
+py_binary(
+    name = "generate_smartcube_ini",
+    srcs = ["generate_smartcube_ini.py"],
+    main = "generate_smartcube_ini.py",
+    visibility = ["//visibility:public"],
+)
+
+py_binary(
+    name = "upload_smartcube_ini",
+    srcs = ["upload_smartcube_ini.py"],
+    main = "upload_smartcube_ini.py",
+    visibility = ["//visibility:public"],
+    deps = ["@platformio_pypi//pyserial:pkg"],
+)
+
 config_setting(
     name = "linux_amd64",
     constraint_values = [

@@ -149,3 +149,5 @@ voltage_minimum=3.0
 `SettingsStore::load()` and `SettingsStore::save()` can also be used directly
 with a mounted ESP8266 filesystem. Missing keys retain their defaults;
 malformed or out-of-range values reject the file and leave defaults in use.
+`Settings::writeIni(Print&)` streams the settings to a print-compatible
+destination without building a duplicate INI string in memory.

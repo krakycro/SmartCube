@@ -8,7 +8,7 @@ SmartCube::Controller smartCube;
 
 void setup()
 {
-    Serial.begin(115200);
+    Serial.begin(SmartCubeConfig::SerialSettingsUploadBaudRate);
 
     if (!smartCube.begin())
     {

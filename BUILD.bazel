@@ -49,6 +49,16 @@ alias(
     actual = "//toolchain:pio",
 )
 
+alias(
+    name = "generate_smartcube_ini",
+    actual = "//toolchain:generate_smartcube_ini",
+)
+
+alias(
+    name = "upload_smartcube_ini",
+    actual = "//toolchain:upload_smartcube_ini",
+)
+
 sh_test(
     name = "buildifier.check",
     srcs = ["//toolchain:buildifier.sh"],
