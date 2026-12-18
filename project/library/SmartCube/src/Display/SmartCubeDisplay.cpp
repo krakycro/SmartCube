@@ -2,39 +2,42 @@
 
 #include "SmartCubeDisplay.h"
 
-namespace SmartCube {
+namespace SmartCube
+{
 
 Display::Display()
     : Adafruit_SSD1306(SmartCubeConfig::ScreenWidth, SmartCubeConfig::ScreenHeight, &Wire,
                        SmartCubeConfig::OledResetPin),
-      _lastRefreshAt(0),
-      _refreshIntervalMs(SmartCubeConfig::DisplayRefreshIntervalMs),
-      _ready(false),
-      _refreshed(false) {}
+      _lastRefreshAt(0), _refreshIntervalMs(SmartCubeConfig::DisplayRefreshIntervalMs), _ready(false), _refreshed(false)
+{
+}
 
-bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs) {
-    _ready = false;
+bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs)
+{
+    _ready             = false;
     _refreshIntervalMs = refreshIntervalMs;
     Wire.begin();
     Wire.setClock(SmartCubeConfig::I2cClockHz);
 
     bool initialized = false;
-    for (uint8_t attempt = 0; attempt < SmartCubeConfig::DisplayBeginAttempts; ++attempt) {
+    for (uint8_t attempt = 0; attempt < SmartCubeConfig::DisplayBeginAttempts; ++attempt)
+    {
         Wire.beginTransmission(SmartCubeConfig::OledI2cAddress);
         const bool displayFound = Wire.endTransmission() == 0;
-        if (displayFound &&
-            Adafruit_SSD1306::begin(SSD1306_SWITCHCAPVCC, SmartCubeConfig::OledI2cAddress, true,
-                                    false)) {
+        if (displayFound && Adafruit_SSD1306::begin(SSD1306_SWITCHCAPVCC, SmartCubeConfig::OledI2cAddress, true, false))
+        {
             initialized = true;
             break;
         }
 
-        if (attempt + 1 < SmartCubeConfig::DisplayBeginAttempts) {
+        if (attempt + 1 < SmartCubeConfig::DisplayBeginAttempts)
+        {
             delay(SmartCubeConfig::DisplayBeginRetryDelayMs);
         }
     }
 
-    if (!initialized) {
+    if (!initialized)
+    {
         return false;
     }
 
@@ -46,40 +49,48 @@ bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs) {
     clearDisplay();
 
     _lastRefreshAt = millis();
-    _refreshed = false;
-    _ready = true;
+    _refreshed     = false;
+    _ready         = true;
     return true;
 }
 
-void Display::setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs) {
+void Display::setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs)
+{
     _refreshIntervalMs = refreshIntervalMs;
-    if (_ready) {
+    if (_ready)
+    {
         ssd1306_command(SSD1306_SETCONTRAST);
         ssd1306_command(contrast);
     }
 }
 
-void Display::refreshNow() {
-    if (_ready) {
+void Display::refreshNow()
+{
+    if (_ready)
+    {
         refresh(millis());
     }
 }
 
-void Display::update() {
-    if (!_ready) {
+void Display::update()
+{
+    if (!_ready)
+    {
         return;
     }
 
     const unsigned long now = millis();
-    if (!_refreshed || now - _lastRefreshAt >= _refreshIntervalMs) {
+    if (!_refreshed || now - _lastRefreshAt >= _refreshIntervalMs)
+    {
         refresh(now);
     }
 }
 
-void Display::refresh(unsigned long now) {
+void Display::refresh(unsigned long now)
+{
     Adafruit_SSD1306::display();
     _lastRefreshAt = now;
-    _refreshed = true;
+    _refreshed     = true;
 }
 
 } // namespace SmartCube

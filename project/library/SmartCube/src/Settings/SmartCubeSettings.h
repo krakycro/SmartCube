@@ -1,14 +1,18 @@
 #pragma once
 
+#include "../Display/SmartCubeDisplay.h"
 #include "../SmartCubeConfig.h"
 
-namespace SmartCube {
+namespace SmartCube
+{
 
-struct Settings {
+struct Settings
+{
     Settings();
 
     bool isValid() const;
     unsigned long displayRefreshIntervalMs() const;
+    void print(Display &display) const;
 
     uint8_t displayRefreshFrequencyHz;
     uint8_t displayContrast;

@@ -1,9 +1,31 @@
 ---
 BasedOnStyle: LLVM
+
+ColumnLimit: 120
 IndentWidth: 4
-TabWidth: 4
 UseTab: Never
-ColumnLimit: 100
-PointerAlignment: Left
-SortIncludes: CaseSensitive
+
+SortIncludes: true
 IncludeBlocks: Preserve
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: Empty
+AllowShortLoopsOnASingleLine: false
+AllowShortIfStatementsOnASingleLine: Never
+
+BreakBeforeBraces: Allman
+DerivePointerAlignment: false
+PointerAlignment: Right
+ReferenceAlignment: Right
+
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+  AlignCompound: true
+  PadOperators: true
+
+AlignConsecutiveMacros:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false

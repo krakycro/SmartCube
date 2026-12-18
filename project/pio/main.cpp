@@ -6,14 +6,19 @@
 
 SmartCube::Controller smartCube;
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
 
-    if (!smartCube.begin()) {
+    if (!smartCube.begin())
+    {
         for (;;)
             delay(1000);
     }
     smartCube.update();
 }
 
-void loop() { smartCube.run(interactiveCubeDemo); }
+void loop()
+{
+    smartCube.run(interactiveCubeDemo);
+}

@@ -4,16 +4,23 @@
 
 #include "SmartCubeSettings.h"
 
-namespace SmartCube {
+namespace SmartCube
+{
 
-enum class SettingsLoadResult : uint8_t { Loaded, NotFound, Invalid };
+enum class SettingsLoadResult : uint8_t
+{
+    Loaded,
+    NotFound,
+    Invalid
+};
 
-class SettingsStore {
+class SettingsStore
+{
   public:
-    static const char* filePath();
+    static const char *filePath();
 
-    SettingsLoadResult load(fs::FS& filesystem, Settings& settings) const;
-    bool save(fs::FS& filesystem, const Settings& settings) const;
+    SettingsLoadResult load(fs::FS &filesystem, Settings &settings) const;
+    bool save(fs::FS &filesystem, const Settings &settings) const;
 };
 
 } // namespace SmartCube

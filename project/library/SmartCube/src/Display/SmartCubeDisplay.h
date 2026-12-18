@@ -4,15 +4,16 @@
 
 #include "../SmartCubeConfig.h"
 
-namespace SmartCube {
+namespace SmartCube
+{
 
-class Display : public Adafruit_SSD1306 {
+class Display : public Adafruit_SSD1306
+{
   public:
     Display();
 
-    bool begin(uint8_t contrast = SmartCubeConfig::OledContrast,
-               unsigned long refreshIntervalMs =
-                   SmartCubeConfig::DisplayRefreshIntervalMs);
+    bool begin(uint8_t contrast                = SmartCubeConfig::OledContrast,
+               unsigned long refreshIntervalMs = SmartCubeConfig::DisplayRefreshIntervalMs);
     void setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs);
     void refreshNow();
     void update();
