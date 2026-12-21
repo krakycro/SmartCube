@@ -8,11 +8,12 @@ namespace SmartCube
 Display::Display()
     : Adafruit_SSD1306(SmartCubeConfig::ScreenWidth, SmartCubeConfig::ScreenHeight, &Wire,
                        SmartCubeConfig::OledResetPin),
-      _lastRefreshAt(0), _refreshIntervalMs(SmartCubeConfig::DisplayRefreshIntervalMs), _ready(false), _refreshed(false)
+      _lastRefreshAt(0), _refreshIntervalMs(1000UL / SmartCubeConfig::DisplayRefreshFrequencyHz), _ready(false),
+      _refreshed(false)
 {
 }
 
-bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs)
+bool Display::begin(uint8_t contrast, uint8_t color, unsigned long refreshIntervalMs)
 {
     _ready             = false;
     _refreshIntervalMs = refreshIntervalMs;
@@ -46,6 +47,7 @@ bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs)
     ssd1306_command(contrast);
     setTextSize(1);
     setTextColor(SSD1306_WHITE);
+    setTextColor(color);
     clearDisplay();
 
     _lastRefreshAt = millis();
@@ -54,13 +56,15 @@ bool Display::begin(uint8_t contrast, unsigned long refreshIntervalMs)
     return true;
 }
 
-void Display::setRuntimeConfiguration(uint8_t contrast, unsigned long refreshIntervalMs)
+void Display::setRuntimeConfiguration(uint8_t contrast, uint8_t color, unsigned long refreshIntervalMs)
 {
     _refreshIntervalMs = refreshIntervalMs;
     if (_ready)
     {
         ssd1306_command(SSD1306_SETCONTRAST);
         ssd1306_command(contrast);
+        setTextColor(SSD1306_WHITE);
+        setTextColor(color);
     }
 }
 

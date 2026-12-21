@@ -18,8 +18,8 @@ inline float readBatteryVoltage(const Settings &settings)
 {
     const float adcVoltage = (analogRead(SmartCubeConfig::BatteryAdcPin) / SmartCubeConfig::BatteryAdcMaximum) *
                              SmartCubeConfig::BatteryAdcReferenceVoltage;
-    return adcVoltage * (settings.batteryDividerTopOhms + settings.batteryDividerBottomOhms) /
-           settings.batteryDividerBottomOhms;
+    return adcVoltage * (SmartCubeConfig::BatteryDividerTopOhms + SmartCubeConfig::BatteryDividerBottomOhms) /
+           SmartCubeConfig::BatteryDividerBottomOhms;
 }
 
 inline float readBatteryVoltage()
@@ -29,16 +29,16 @@ inline float readBatteryVoltage()
 
 inline uint8_t batteryPercentage(float voltage, const Settings &settings)
 {
-    if (voltage >= settings.batteryVoltageMaximum)
+    if (voltage >= SmartCubeConfig::BatteryVoltageMaximum)
     {
         return 100;
     }
-    if (voltage <= settings.batteryVoltageMinimum)
+    if (voltage <= SmartCubeConfig::BatteryVoltageMinimum)
     {
         return 0;
     }
-    return static_cast<uint8_t>((voltage - settings.batteryVoltageMinimum) * 100.0f /
-                                (settings.batteryVoltageMaximum - settings.batteryVoltageMinimum));
+    return static_cast<uint8_t>((voltage - SmartCubeConfig::BatteryVoltageMinimum) * 100.0f /
+                                (SmartCubeConfig::BatteryVoltageMaximum - SmartCubeConfig::BatteryVoltageMinimum));
 }
 
 inline uint8_t batteryPercentage(float voltage)

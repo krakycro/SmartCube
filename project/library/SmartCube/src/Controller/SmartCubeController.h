@@ -11,12 +11,14 @@ namespace SmartCube
 class Controller
 {
   public:
-    using FrameRenderer = bool (*)(Controller &controller);
+    using FrameRenderer  = bool (*)(Controller &controller, void *context);
+    using InitRenderer   = bool (*)(Controller &controller, void *context);
+    using ConfigRenderer = void *(*)();
 
     bool begin();
     bool begin(const Settings &settings);
     void update();
-    bool run(FrameRenderer renderFrame);
+    bool run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRenderer renderFrame);
 
     Display &display();
     ButtonController &buttons();
@@ -25,6 +27,8 @@ class Controller
 
   private:
     bool beginWithSettings(const Settings &settings, bool loadFromFilesystem);
+    void displayError(const char *message);
+    void end(const char *message);
 
     Display _display;
     ButtonController _buttons;

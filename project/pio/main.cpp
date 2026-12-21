@@ -15,10 +15,10 @@ void setup()
         for (;;)
             delay(1000);
     }
-    smartCube.update();
+    // smartCube.update();
 }
 
 void loop()
 {
-    smartCube.run(interactiveCubeDemo);
+    smartCube.run(configCubeDemo, initCubeDemo, interactiveCubeDemo);
 }

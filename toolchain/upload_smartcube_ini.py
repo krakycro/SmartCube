@@ -67,8 +67,8 @@ def main() -> None:
     baud_rate = config_integer("SerialSettingsUploadBaudRate")
     connection = serial.Serial(port=None, baudrate=baud_rate, timeout=0.25, write_timeout=5)
     connection.port = args.port
-    #connection.dtr = False
-    #connection.rts = False
+    connection.dtr = False
+    connection.rts = False
 
     try:
         connection.open()

@@ -4,7 +4,7 @@ struct CubeDemoState
 {
     float speed               = 0.05f;
     bool rotating             = true;
-    bool showVersion          = false;
+    bool showVersion          = true;
     SmartCube::Buzzer *buzzer = nullptr;
     bool shutdownRequested    = false;
 };
@@ -31,53 +31,71 @@ inline void handleCubeDemoLongClick(SmartCube::ButtonId button, void *context)
 {
     if (button == SmartCube::ButtonId::Middle)
     {
-        CubeDemoState &state = *static_cast<CubeDemoState *>(context);
-        state.buzzer->beep(1400);
+        CubeDemoState &state    = *static_cast<CubeDemoState *>(context);
         state.shutdownRequested = true;
     }
 }
 
-inline bool interactiveCubeDemo(SmartCube::Controller &controller)
+void *configCubeDemo()
 {
-    SmartCube::Display &display          = controller.display();
-    SmartCube::ButtonController &buttons = controller.buttons();
-    const int cx                         = SmartCubeConfig::ScreenWidth / 2;
-    const int cy                         = SmartCubeConfig::ScreenHeight / 2 - 10;
-    const int size                       = 14; // small cube
-    static float angle                   = 0;
     static CubeDemoState state;
-    state.buzzer = &controller.buzzer();
+    return &state;
+}
 
-    if (state.shutdownRequested)
+inline bool initCubeDemo(SmartCube::Controller &controller, void *context)
+{
+    if (context == nullptr)
     {
-        buttons.clearHandlers();
         return false;
     }
+
+    SmartCube::ButtonController &buttons = controller.buttons();
+    CubeDemoState &state                 = *static_cast<CubeDemoState *>(context);
+
+    state.buzzer = &controller.buzzer();
 
     buttons.setClickHandler(SmartCube::ButtonId::Left, handleCubeDemoClick, &state);
     buttons.setClickHandler(SmartCube::ButtonId::Middle, handleCubeDemoClick, &state);
     buttons.setClickHandler(SmartCube::ButtonId::Right, handleCubeDemoClick, &state);
     buttons.setLongClickHandler(SmartCube::ButtonId::Middle, handleCubeDemoLongClick, &state);
 
-    display.clearDisplay();
+    return true;
+}
+
+inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context)
+{
+    if (context == nullptr)
+    {
+        return false;
+    }
+    CubeDemoState &state        = *static_cast<CubeDemoState *>(context);
+    SmartCube::Display &display = controller.display();
+    const int cx                = SmartCubeConfig::ScreenWidth / 2;
+    const int cy                = SmartCubeConfig::ScreenHeight / 2 - 10;
+    const int size              = 14; // small cube
+    static float angle          = 0;
+
+    if (state.shutdownRequested)
+    {
+        return false;
+    }
 
     // Draw either image or cube
     if (state.showVersion)
     {
-        display.clearDisplay();
         display.setTextSize(2);
         display.setCursor(10, 0);
         display.println("SmartCube");
         display.setTextSize(1);
-        display.setCursor(40, 18);
+        display.setCursor(42, 18);
         display.println("version");
-        display.setCursor(52, 28);
+        display.setCursor(54, 28);
         display.println("2.0");
         display.drawLine(0, 40, SmartCubeConfig::ScreenWidth, 40, WHITE);
-        display.setCursor(0, 44);
-        display.println("by besna_shnita");
-        display.setCursor(18, 55);
-        display.println("tomislav@kopic.hr");
+        display.setCursor(30, 44);
+        display.println("Press middle");
+        display.setCursor(38, 54);
+        display.println("to return");
     }
     else
     {

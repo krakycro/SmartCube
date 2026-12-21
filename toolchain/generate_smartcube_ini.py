@@ -7,14 +7,9 @@ import re
 SETTING_FIELDS = {
     "display.refresh_hz": ("DisplayRefreshFrequencyHz", False),
     "display.contrast": ("OledContrast", False),
-    "buttons.debounce_ms": ("ButtonDebounceMs", False),
-    "buttons.long_click_ms": ("ButtonLongClickMs", False),
+    "display.color": ("OledColor", False),
     "buzzer.frequency_hz": ("BeepFrequencyHz", False),
     "buzzer.duration_ms": ("BeepDurationMs", False),
-    "battery.divider_top_ohms": ("BatteryDividerTopOhms", True),
-    "battery.divider_bottom_ohms": ("BatteryDividerBottomOhms", True),
-    "battery.voltage_maximum": ("BatteryVoltageMaximum", True),
-    "battery.voltage_minimum": ("BatteryVoltageMinimum", True),
 }
 
 
@@ -57,15 +52,8 @@ def read_config(path: Path) -> dict[str, str]:
 
 def render_ini(values: dict[str, str]) -> str:
     sections = {
-        "display": ("display.refresh_hz", "display.contrast"),
-        "buttons": ("buttons.debounce_ms", "buttons.long_click_ms"),
+        "display": ("display.refresh_hz", "display.contrast", "display.color"),
         "buzzer": ("buzzer.frequency_hz", "buzzer.duration_ms"),
-        "battery": (
-            "battery.divider_top_ohms",
-            "battery.divider_bottom_ohms",
-            "battery.voltage_maximum",
-            "battery.voltage_minimum",
-        ),
     }
 
     return "\n\n".join(

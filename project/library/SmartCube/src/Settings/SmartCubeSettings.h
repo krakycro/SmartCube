@@ -18,14 +18,9 @@ struct Settings
 
     uint8_t displayRefreshFrequencyHz;
     uint8_t displayContrast;
-    unsigned long buttonDebounceMs;
-    unsigned long buttonLongClickMs;
+    uint8_t displayColor;
     unsigned int beepFrequencyHz;
     unsigned long beepDurationMs;
-    float batteryDividerTopOhms;
-    float batteryDividerBottomOhms;
-    float batteryVoltageMaximum;
-    float batteryVoltageMinimum;
 };
 
 } // namespace SmartCube
