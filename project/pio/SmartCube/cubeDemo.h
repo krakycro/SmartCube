@@ -7,6 +7,7 @@ struct CubeDemoState
     bool showVersion          = true;
     SmartCube::Buzzer *buzzer = nullptr;
     bool shutdownRequested    = false;
+    unsigned long oldTS       = 0;
 };
 
 inline void handleCubeDemoClick(SmartCube::ButtonId button, void *context)
@@ -75,6 +76,8 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
     const int size              = 14; // small cube
     static float angle          = 0;
 
+    unsigned long newTS = millis();
+
     if (state.shutdownRequested)
     {
         return false;
@@ -83,6 +86,7 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
     // Draw either image or cube
     if (state.showVersion)
     {
+        display.clearToast();
         display.setTextSize(2);
         display.setCursor(10, 0);
         display.println("SmartCube");
@@ -104,17 +108,11 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
             angle += state.speed;
         }
 
-        const SmartCube::BatteryStatus battery = SmartCube::readBatteryStatus(controller.settings());
-        display.setCursor(0, 55);
-        display.print("Battery:");
-        display.setCursor(66, 55);
-        display.print(battery.voltage, 2);
-        display.print("V");
-        display.setCursor(98, 55);
-        display.print("(");
-        display.print(battery.percentage);
-        display.print("%");
-        display.print(")");
+        if (angle > -0.05f && angle < 0.05f)
+        {
+            state.buzzer->beep(1000, 50);
+            display.showToast("Beeeeeep!");
+        }
 
         const float scale = size * 0.65f;
         const float cosA  = cos(angle);
@@ -158,7 +156,21 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
                 }
             }
         }
+
+        display.setCursor(0, 45);
+        display.print("R:");
+        display.print(angle);
+        display.setCursor(0, 55);
+        display.print("CY:");
+        display.print(newTS - state.oldTS);
+        display.print(" ms");
+        display.setCursor(56, 55);
+        display.print("DT:");
+        display.print(millis() - newTS + controller.settings().testVariable);
+        display.print(" ms");
     }
+    state.oldTS = newTS;
+    delay(controller.settings().testVariable);
 
     return true;
 }

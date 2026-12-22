@@ -2,29 +2,42 @@
 
 #include <Adafruit_SSD1306.h>
 
+#include "../Settings/SmartCubeSettings.h"
 #include "../SmartCubeConfig.h"
 
 namespace SmartCube
 {
+
+struct Settings;
 
 class Display : public Adafruit_SSD1306
 {
   public:
     Display();
 
-    bool begin(uint8_t contrast = SmartCubeConfig::OledContrast, uint8_t color = SmartCubeConfig::OledColor,
-               unsigned long refreshIntervalMs = 1000UL / SmartCubeConfig::DisplayRefreshFrequencyHz);
-    void setRuntimeConfiguration(uint8_t contrast, uint8_t color, unsigned long refreshIntervalMs);
+    bool begin(const Settings &settings);
+    void setRuntimeConfiguration(const Settings &settings);
+    bool showToast(const char *text, unsigned long durationMs = SmartCubeConfig::ToastDefaultDurationMs);
+    void clearToast();
     void refreshNow();
-    void update();
+    void update(const Settings &settings);
 
   private:
+    void drawToast(const Settings &settings, unsigned long now);
     void refresh(unsigned long now);
 
     unsigned long _lastRefreshAt;
     unsigned long _refreshIntervalMs;
+    unsigned long _toastStartedAt;
+    unsigned long _toastDurationMs;
+    int16_t _toastTextX;
+    int16_t _toastTextY;
+    uint16_t _toastTextWidth;
+    uint16_t _toastTextHeight;
+    char _toastText[64];
     bool _ready;
     bool _refreshed;
+    bool _toastActive;
 };
 
 } // namespace SmartCube

@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 
+#include "../Settings/SmartCubeSettings.h"
 #include "../SmartCubeConfig.h"
 
 namespace SmartCube

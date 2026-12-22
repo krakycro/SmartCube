@@ -14,10 +14,10 @@ void Buzzer::begin()
     pinMode(_pin, OUTPUT);
 }
 
-void Buzzer::setDefaultBeep(unsigned int frequencyHz, unsigned long durationMs)
+void Buzzer::setDefaultBeep(const Settings &settings)
 {
-    _defaultFrequencyHz = frequencyHz;
-    _defaultDurationMs  = durationMs;
+    _defaultFrequencyHz = settings.beepFrequencyHz;
+    _defaultDurationMs  = settings.beepDurationMs;
 }
 
 void Buzzer::beep()

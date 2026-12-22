@@ -5,9 +5,10 @@
 namespace SmartCubeConfig
 {
 // General INI configuration
-static constexpr uint8_t OledContrast              = 129;
+static constexpr uint8_t OledContrast              = 32;
 static constexpr uint8_t OledColor                 = 1;
 static constexpr uint8_t DisplayRefreshFrequencyHz = 60;
+static constexpr uint32_t TestVariable             = 10;
 
 // Display configuration
 static constexpr uint8_t ScreenWidth    = 128;
@@ -15,6 +16,15 @@ static constexpr uint8_t ScreenHeight   = 64;
 static constexpr int8_t OledResetPin    = -1;
 static constexpr uint8_t OledI2cAddress = 0x3C;
 static constexpr uint8_t OledRotation   = 2;
+// Toast configuration
+static constexpr uint8_t ToastColor                   = 1;
+static constexpr uint8_t ToastBgColor                 = 0;
+static constexpr uint8_t ToastColorInverted           = 0;
+static constexpr unsigned long ToastDefaultDurationMs = 2000UL;
+static constexpr uint8_t ToastHorizontalPadding       = 8;
+static constexpr uint8_t ToastVerticalPadding         = 5;
+static constexpr uint8_t ToastVerticalOffset          = 6;
+static constexpr uint8_t ToastScreenMargin            = 4;
 // I2C configuration
 static constexpr uint32_t I2cClockHz                    = 400000UL;
 static constexpr unsigned long DisplayPollIntervalMs    = 1;

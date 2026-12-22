@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 
+#include "../Settings/SmartCubeSettings.h"
 #include "../SmartCubeConfig.h"
 
 namespace SmartCube
@@ -13,7 +14,7 @@ class Buzzer
     explicit Buzzer(uint8_t pin = SmartCubeConfig::BuzzerPin);
 
     void begin();
-    void setDefaultBeep(unsigned int frequencyHz, unsigned long durationMs);
+    void setDefaultBeep(const Settings &settings);
     void beep();
     void beep(unsigned int frequencyHz);
     void beep(unsigned int frequencyHz, unsigned long durationMs);

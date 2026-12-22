@@ -86,6 +86,19 @@ The display remains independent of buttons. Access each component through
 The active runtime settings are available through `cube.settings()`, including
 for calls such as `SmartCube::readBatteryStatus(cube.settings())`.
 
+## Display toasts
+
+Call `cube.display().showToast("Saved")` to show a centered toast over the
+renderer output. Toasts use a rounded, filled rectangle, appear slightly above
+the screen center, and remain visible for 2000 ms by default. Pass a duration
+in milliseconds to override it, for example `showToast("Saved", 1000)`.
+The toast is drawn after each rendered frame while active. `showToast` returns
+`false` if the display is not ready, the text is empty or does not fit, or the
+duration is zero. The default duration, horizontal and vertical padding,
+vertical offset, and screen margin can be adjusted in `SmartCubeConfig.h`.
+Call `cube.display().clearToast()` to dismiss it; the next rendered frame
+replaces the overlay with the underlying content.
+
 ## Buttons
 
 Register handlers per button with `setClickHandler` and

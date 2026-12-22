@@ -58,7 +58,7 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
     }
 
     _settings = settings;
-    _buzzer.setDefaultBeep(_settings.beepFrequencyHz, _settings.beepDurationMs);
+    _buzzer.setDefaultBeep(_settings);
     _buzzer.begin();
 
     if (loadFromFilesystem)
@@ -74,7 +74,7 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
         delay(SmartCubeConfig::SettingsSaveStatusDurationMs);
     }
 
-    if (!_display.begin(_settings.displayContrast, _settings.displayColor, _settings.displayRefreshIntervalMs()))
+    if (!_display.begin(_settings))
     {
         for (uint8_t beep = 0; beep < SmartCubeConfig::BeginFailureBeepCount; ++beep)
         {
@@ -94,9 +94,8 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
         settingsTerminal.showSettings(_display, _settings, "Provided settings");
     }
 
-    _display.setRuntimeConfiguration(_settings.displayContrast, _settings.displayColor,
-                                     _settings.displayRefreshIntervalMs());
-    _buzzer.setDefaultBeep(_settings.beepFrequencyHz, _settings.beepDurationMs);
+    _display.setRuntimeConfiguration(_settings);
+    _buzzer.setDefaultBeep(_settings);
     _buttons.begin(SmartCubeConfig::ButtonLeftPin, SmartCubeConfig::ButtonMiddlePin, SmartCubeConfig::ButtonRightPin,
                    SmartCubeConfig::ButtonInputMode, SmartCubeConfig::ButtonPressedLevel,
                    SmartCubeConfig::ButtonDebounceMs, SmartCubeConfig::ButtonLongClickMs);
@@ -115,7 +114,7 @@ void Controller::update()
         this->begin(_settings);
     }
     _buttons.update();
-    _display.update();
+    _display.update(_settings);
 }
 
 bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRenderer renderFrame)
@@ -141,7 +140,7 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
             this->displayError("Initialization failed in initFrame.");
             return false;
         }
-        _display.update();
+        _display.update(this->_settings);
     }
 
     while (true)
@@ -158,7 +157,7 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
         {
             _display.clearDisplay();
             const bool keepRunning = renderFrame(*this, context);
-            _display.update();
+            _display.update(_settings);
             _lastFrameAt = millis();
             if (!keepRunning)
             {
