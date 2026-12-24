@@ -101,14 +101,20 @@ replaces the overlay with the underlying content.
 
 ## Buttons
 
-Register handlers per button with `setClickHandler` and
-`setLongClickHandler`. A registered long-click handler fires once after the
-configured hold duration and suppresses the click event on release. If no
-long-click handler is registered, releasing the button emits a click even after
-a long hold.
+Register handlers per button with `setPressHandler`, `setClickHandler`,
+`setHoldHandler`, and `setLongClickHandler`. The press handler fires once when
+the debounced button becomes pressed; the click handler fires on release. A
+hold handler fires once after `SmartCubeConfig::ButtonHoldHandlerMs` while the
+button remains pressed. Configure this duration
+to be nonzero and less than `ButtonLongClickMs`; the configuration is checked
+at compile time. A registered long-click handler fires once after that
+threshold and suppresses the click event on release. If no long-click handler
+is registered, releasing the button emits a click even after a long hold.
 
 ```cpp
+cube.buttons().setPressHandler(SmartCube::ButtonId::Left, onLeftClick, &cube);
 cube.buttons().setClickHandler(SmartCube::ButtonId::Left, onLeftClick, &cube);
+cube.buttons().setHoldHandler(SmartCube::ButtonId::Left, onLeftClick, &cube);
 cube.buttons().setLongClickHandler(SmartCube::ButtonId::Left, onLeftClick, &cube);
 ```
 

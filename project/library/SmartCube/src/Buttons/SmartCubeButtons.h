@@ -26,9 +26,12 @@ class ButtonController
                uint8_t rightPin = SmartCubeConfig::ButtonRightPin, int inputMode = SmartCubeConfig::ButtonInputMode,
                uint8_t pressedLevel      = SmartCubeConfig::ButtonPressedLevel,
                unsigned long debounceMs  = SmartCubeConfig::ButtonDebounceMs,
+               unsigned long holdingMs   = SmartCubeConfig::ButtonHoldHandlerMs,
                unsigned long longClickMs = SmartCubeConfig::ButtonLongClickMs);
 
+    void setPressHandler(ButtonId button, ButtonCallback callback, void *context = nullptr);
     void setClickHandler(ButtonId button, ButtonCallback callback, void *context = nullptr);
+    void setHoldHandler(ButtonId button, ButtonCallback callback, void *context = nullptr);
     void setLongClickHandler(ButtonId button, ButtonCallback callback, void *context = nullptr);
     void clearHandlers();
     void update();
@@ -39,6 +42,7 @@ class ButtonController
     {
         bool rawPressed;
         bool stablePressed;
+        bool holdFired;
         bool longClickFired;
         unsigned long rawChangedAt;
         unsigned long pressedAt;
@@ -56,10 +60,13 @@ class ButtonController
 
     uint8_t _pins[3];
     ButtonState _states[3];
+    Handler _pressHandlers[3];
     Handler _clickHandlers[3];
+    Handler _holdHandlers[3];
     Handler _longClickHandlers[3];
     uint8_t _pressedLevel;
     unsigned long _debounceMs;
+    unsigned long _holdingMs;
     unsigned long _longClickMs;
     bool _begun;
 };

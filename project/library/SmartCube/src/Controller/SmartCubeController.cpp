@@ -98,7 +98,8 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
     _buzzer.setDefaultBeep(_settings);
     _buttons.begin(SmartCubeConfig::ButtonLeftPin, SmartCubeConfig::ButtonMiddlePin, SmartCubeConfig::ButtonRightPin,
                    SmartCubeConfig::ButtonInputMode, SmartCubeConfig::ButtonPressedLevel,
-                   SmartCubeConfig::ButtonDebounceMs, SmartCubeConfig::ButtonLongClickMs);
+                   SmartCubeConfig::ButtonDebounceMs, SmartCubeConfig::ButtonHoldHandlerMs,
+                   SmartCubeConfig::ButtonLongClickMs);
 
     _lastFrameAt = millis();
     _ready       = true;
@@ -113,8 +114,8 @@ void Controller::update()
     {
         this->begin(_settings);
     }
-    _buttons.update();
     _display.update(_settings);
+    _buttons.update();
 }
 
 bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRenderer renderFrame)
@@ -157,6 +158,7 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
         {
             _display.clearDisplay();
             const bool keepRunning = renderFrame(*this, context);
+            _buttons.update();
             _display.update(_settings);
             _lastFrameAt = millis();
             if (!keepRunning)

@@ -5,19 +5,21 @@ namespace SmartCube
 
 ButtonController::ButtonController()
     : _pins{SmartCubeConfig::ButtonLeftPin, SmartCubeConfig::ButtonMiddlePin, SmartCubeConfig::ButtonRightPin},
-      _states{}, _clickHandlers{}, _longClickHandlers{}, _pressedLevel(SmartCubeConfig::ButtonPressedLevel),
-      _debounceMs(SmartCubeConfig::ButtonDebounceMs), _longClickMs(SmartCubeConfig::ButtonLongClickMs), _begun(false)
+      _states{}, _pressHandlers{}, _clickHandlers{}, _holdHandlers{}, _longClickHandlers{},
+      _pressedLevel(SmartCubeConfig::ButtonPressedLevel), _debounceMs(SmartCubeConfig::ButtonDebounceMs),
+      _holdingMs(SmartCubeConfig::ButtonHoldHandlerMs), _longClickMs(SmartCubeConfig::ButtonLongClickMs), _begun(false)
 {
 }
 
 void ButtonController::begin(uint8_t leftPin, uint8_t middlePin, uint8_t rightPin, int inputMode, uint8_t pressedLevel,
-                             unsigned long debounceMs, unsigned long longClickMs)
+                             unsigned long debounceMs, unsigned long holdingMs, unsigned long longClickMs)
 {
     _pins[0]      = leftPin;
     _pins[1]      = middlePin;
     _pins[2]      = rightPin;
     _pressedLevel = pressedLevel;
     _debounceMs   = debounceMs;
+    _holdingMs    = holdingMs;
     _longClickMs  = longClickMs;
 
     const unsigned long now = millis();
@@ -25,15 +27,27 @@ void ButtonController::begin(uint8_t leftPin, uint8_t middlePin, uint8_t rightPi
     {
         pinMode(_pins[i], inputMode);
         const bool pressed = readPressed(_pins[i]);
-        _states[i]         = {pressed, pressed, false, now, now};
+        _states[i]         = {pressed, pressed, false, false, now, now};
     }
     _begun = true;
+}
+
+void ButtonController::setPressHandler(ButtonId button, ButtonCallback callback, void *context)
+{
+    const uint8_t index   = indexOf(button);
+    _pressHandlers[index] = {callback, context};
 }
 
 void ButtonController::setClickHandler(ButtonId button, ButtonCallback callback, void *context)
 {
     const uint8_t index   = indexOf(button);
     _clickHandlers[index] = {callback, context};
+}
+
+void ButtonController::setHoldHandler(ButtonId button, ButtonCallback callback, void *context)
+{
+    const uint8_t index  = indexOf(button);
+    _holdHandlers[index] = {callback, context};
 }
 
 void ButtonController::setLongClickHandler(ButtonId button, ButtonCallback callback, void *context)
@@ -46,7 +60,9 @@ void ButtonController::clearHandlers()
 {
     for (uint8_t i = 0; i < 3; ++i)
     {
+        _pressHandlers[i]     = {nullptr, nullptr};
         _clickHandlers[i]     = {nullptr, nullptr};
+        _holdHandlers[i]      = {nullptr, nullptr};
         _longClickHandlers[i] = {nullptr, nullptr};
     }
 }
@@ -76,12 +92,21 @@ void ButtonController::update()
             if (state.stablePressed)
             {
                 state.pressedAt      = now;
+                state.holdFired      = false;
                 state.longClickFired = false;
+                invoke(_pressHandlers[i], static_cast<ButtonId>(i));
             }
             else if (!state.longClickFired)
             {
                 invoke(_clickHandlers[i], static_cast<ButtonId>(i));
             }
+        }
+
+        if (state.stablePressed && !state.holdFired && _holdHandlers[i].callback != nullptr &&
+            now - state.pressedAt >= _holdingMs && now - state.pressedAt < _longClickMs)
+        {
+            state.holdFired = true;
+            invoke(_holdHandlers[i], static_cast<ButtonId>(i));
         }
 
         if (state.stablePressed && !state.longClickFired && _longClickHandlers[i].callback != nullptr &&

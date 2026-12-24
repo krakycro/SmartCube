@@ -2,12 +2,12 @@
 
 struct CubeDemoState
 {
-    float speed               = 0.05f;
-    bool rotating             = true;
-    bool showVersion          = true;
-    SmartCube::Buzzer *buzzer = nullptr;
-    bool shutdownRequested    = false;
-    unsigned long oldTS       = 0;
+    float speed                       = 0.05f;
+    bool rotating                     = true;
+    bool showVersion                  = true;
+    SmartCube::Controller *controller = nullptr;
+    bool shutdownRequested            = false;
+    unsigned long oldTS               = 0;
 };
 
 inline void handleCubeDemoClick(SmartCube::ButtonId button, void *context)
@@ -19,13 +19,24 @@ inline void handleCubeDemoClick(SmartCube::ButtonId button, void *context)
         state.speed = -0.05f;
         break;
     case SmartCube::ButtonId::Middle:
+        state.controller->display().clearToast();
         state.showVersion = !state.showVersion;
         break;
     case SmartCube::ButtonId::Right:
         state.speed = 0.05f;
         break;
     }
-    state.buzzer->beep();
+    state.controller->buzzer().beep();
+}
+
+inline void handleCubeDemoHold(SmartCube::ButtonId button, void *context)
+{
+    if (button == SmartCube::ButtonId::Middle)
+    {
+        CubeDemoState &state = *static_cast<CubeDemoState *>(context);
+        state.controller->display().showToast("Hold to shut down");
+        state.controller->buzzer().beep(2000);
+    }
 }
 
 inline void handleCubeDemoLongClick(SmartCube::ButtonId button, void *context)
@@ -53,11 +64,13 @@ inline bool initCubeDemo(SmartCube::Controller &controller, void *context)
     SmartCube::ButtonController &buttons = controller.buttons();
     CubeDemoState &state                 = *static_cast<CubeDemoState *>(context);
 
-    state.buzzer = &controller.buzzer();
+    state.controller = &controller;
 
     buttons.setClickHandler(SmartCube::ButtonId::Left, handleCubeDemoClick, &state);
     buttons.setClickHandler(SmartCube::ButtonId::Middle, handleCubeDemoClick, &state);
     buttons.setClickHandler(SmartCube::ButtonId::Right, handleCubeDemoClick, &state);
+
+    buttons.setHoldHandler(SmartCube::ButtonId::Middle, handleCubeDemoHold, &state);
     buttons.setLongClickHandler(SmartCube::ButtonId::Middle, handleCubeDemoLongClick, &state);
 
     return true;
@@ -86,7 +99,6 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
     // Draw either image or cube
     if (state.showVersion)
     {
-        display.clearToast();
         display.setTextSize(2);
         display.setCursor(10, 0);
         display.println("SmartCube");
@@ -110,7 +122,7 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
 
         if (angle > -0.05f && angle < 0.05f)
         {
-            state.buzzer->beep(1000, 50);
+            state.controller->buzzer().beep(2000);
             display.showToast("Beeeeeep!");
         }
 
