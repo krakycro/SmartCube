@@ -15,6 +15,7 @@ class Buzzer
 
     void begin();
     void setDefaultBeep(const Settings &settings);
+    void setMuted(bool muted);
     void beep();
     void beep(unsigned int frequencyHz);
     void beep(unsigned int frequencyHz, unsigned long durationMs);

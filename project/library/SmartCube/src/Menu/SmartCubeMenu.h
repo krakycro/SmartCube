@@ -11,7 +11,8 @@ enum class MenuItemKind : uint8_t
 {
     Display,
     Submenu,
-    Choice
+    Choice,
+    Back
 };
 
 struct MenuItem
@@ -23,6 +24,8 @@ struct MenuItem
     uint8_t choiceCount;
     uint8_t choiceIndex;
 };
+
+using MenuItemCallback = void (*)(const MenuItem &item, void *context);
 
 struct MenuTab
 {
@@ -38,6 +41,7 @@ class Menu
     Menu();
 
     void setTabs(const MenuTab *tabs, uint8_t tabCount);
+    void setChangeHandler(MenuItemCallback callback, void *context = nullptr);
     void reset();
 
     void previousTab();
@@ -61,6 +65,8 @@ class Menu
 
     const MenuTab *_tabs;
     uint8_t _tabCount;
+    MenuItemCallback _changeCallback;
+    void *_changeContext;
     uint8_t _tabIndex;
     uint8_t _itemIndex;
     uint8_t _submenuIndex;

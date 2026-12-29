@@ -1,14 +1,10 @@
 #include <SmartCube.h>
+#include <string.h>
 
 namespace CubeMenu
 {
 
-static const char *const RefreshChoices[]   = {"20", "30", "60"};
-static const char *const ContrastChoices[]  = {"32", "64", "128", "255"};
-static const char *const BooleanChoices[]   = {"Off", "On"};
-static const char *const FrequencyChoices[] = {"500", "1000", "2000"};
-static const char *const DurationChoices[]  = {"50", "100", "250"};
-static const char *const TestChoices[]      = {"10", "20", "50"};
+static const char *const BooleanChoices[] = {"Off", "On"};
 
 static SmartCube::MenuItem InfoItems[] = {
     {"Firmware", "2.0", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
@@ -31,16 +27,10 @@ static SmartCube::MenuItem ContactItems[] = {
 };
 
 static SmartCube::MenuItem SettingsItems[] = {
-    {"Refr Hz", nullptr, SmartCube::MenuItemKind::Choice, RefreshChoices, 3, 2},
-    {"Contrast", nullptr, SmartCube::MenuItemKind::Choice, ContrastChoices, 4, 0},
-    {"Toast Inv", nullptr, SmartCube::MenuItemKind::Choice, BooleanChoices, 2, 0},
-    {"Beep Freq", nullptr, SmartCube::MenuItemKind::Choice, FrequencyChoices, 3, 1},
-    {"Beep Dur", nullptr, SmartCube::MenuItemKind::Choice, DurationChoices, 3, 1},
     {"Beep Mut", nullptr, SmartCube::MenuItemKind::Choice, BooleanChoices, 2, 0},
-    {"Test Var", nullptr, SmartCube::MenuItemKind::Choice, TestChoices, 3, 0},
     {"Reset", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0},
     {"Save", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0},
-    {"Back", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0},
+    {"Back", nullptr, SmartCube::MenuItemKind::Back, nullptr, 0, 0},
 };
 
 static const SmartCube::MenuTab Tabs[] = {
@@ -55,7 +45,43 @@ struct CubeMenuState
 {
     SmartCube::Controller *controller = nullptr;
     SmartCube::Menu menu;
+    SmartCube::PersistentData persistentData;
 };
+
+inline void handleMenuChange(const SmartCube::MenuItem &item, void *context)
+{
+    if (item.label == nullptr)
+    {
+        return;
+    }
+
+    CubeMenuState &state = *static_cast<CubeMenuState *>(context);
+    SmartCube::PersistentDataStore store;
+
+    if (strcmp(item.label, "Beep Mut") == 0)
+    {
+        state.persistentData.beepMuted = item.choiceIndex != 0;
+        state.controller->buzzer().setMuted(state.persistentData.beepMuted);
+        store.save(state.persistentData);
+        return;
+    }
+
+    if (strcmp(item.label, "Reset") == 0)
+    {
+        state.persistentData.beepMuted         = false;
+        CubeMenu::SettingsItems[0].choiceIndex = 0;
+        state.controller->buzzer().setMuted(false);
+        store.save(state.persistentData);
+        return;
+    }
+
+    if (strcmp(item.label, "Save") == 0)
+    {
+        state.persistentData.beepMuted = CubeMenu::SettingsItems[0].choiceIndex != 0;
+        state.controller->buzzer().setMuted(state.persistentData.beepMuted);
+        store.save(state.persistentData);
+    }
+}
 
 inline void handleCubeMenuClick(SmartCube::ButtonId button, void *context)
 {
@@ -110,8 +136,13 @@ inline void handleCubeMenuLongClick(SmartCube::ButtonId button, void *context)
 void *configCubeMenu(SmartCube::Controller &controller)
 {
     static CubeMenuState state;
-    state = CubeMenuState();
+    state                = CubeMenuState();
+    state.persistentData = {0x534D4350UL, 1, false, 0};
+    SmartCube::PersistentDataStore store;
+    store.load(state.persistentData);
     state.menu.setTabs(CubeMenu::Tabs, sizeof(CubeMenu::Tabs) / sizeof(CubeMenu::Tabs[0]));
+    CubeMenu::SettingsItems[0].choiceIndex = state.persistentData.beepMuted ? 1 : 0;
+    state.menu.setChangeHandler(handleMenuChange, &state);
     controller.registerChannel(SmartCube::ControlCHannels::CH_MENU, 1u);
     return &state;
 }
@@ -125,6 +156,7 @@ inline bool initCubeMenu(SmartCube::Controller &controller, void *context)
 
     CubeMenuState &state = *static_cast<CubeMenuState *>(context);
     state.controller     = &controller;
+    state.controller->buzzer().setMuted(state.persistentData.beepMuted);
 
     SmartCube::ButtonController &buttons = controller.buttons();
     buttons.setClickHandler(SmartCube::ButtonId::Left, handleCubeMenuClick, &state);

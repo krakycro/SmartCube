@@ -23,6 +23,11 @@ void Buzzer::setDefaultBeep(const Settings &settings)
     _isMuted            = settings.beepMuted;
 }
 
+void Buzzer::setMuted(bool muted)
+{
+    _isMuted = muted;
+}
+
 void Buzzer::beep()
 {
     if (!_isMuted)

@@ -1,6 +1,7 @@
 #include <Esp.h>
 
 #include "../Settings/SmartCubeSettingsTerminal.h"
+#include "../Settings/SmartCubePersistentDataStore.h"
 #include "SmartCubeController.h"
 
 namespace SmartCube
@@ -92,6 +93,13 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
     else
     {
         settingsTerminal.showSettings(_display, _settings, "Provided settings");
+    }
+
+    PersistentData persistentData;
+    PersistentDataStore persistentDataStore;
+    if (persistentDataStore.load(persistentData))
+    {
+        _settings.beepMuted = persistentData.beepMuted;
     }
 
     _display.setRuntimeConfiguration(_settings);

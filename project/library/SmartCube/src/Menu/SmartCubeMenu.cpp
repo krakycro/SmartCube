@@ -18,6 +18,8 @@ constexpr uint8_t MenuTextMaxLength = 20;
 Menu::Menu()
     : _tabs(nullptr),
       _tabCount(0),
+      _changeCallback(nullptr),
+      _changeContext(nullptr),
       _tabIndex(0),
       _itemIndex(0),
       _submenuIndex(0),
@@ -32,6 +34,12 @@ void Menu::setTabs(const MenuTab *tabs, uint8_t tabCount)
     _tabs     = tabs;
     _tabCount = tabCount;
     reset();
+}
+
+void Menu::setChangeHandler(MenuItemCallback callback, void *context)
+{
+    _changeCallback = callback;
+    _changeContext  = context;
 }
 
 void Menu::reset()
@@ -94,7 +102,7 @@ void Menu::previousSubmenuItem()
 {
     if (_submenuOpen)
     {
-        _submenuIndex = (_submenuIndex + 2) % 3;
+        _submenuIndex = (_submenuIndex + 1) % 2;
     }
 }
 
@@ -102,7 +110,7 @@ void Menu::nextSubmenuItem()
 {
     if (_submenuOpen)
     {
-        _submenuIndex = (_submenuIndex + 1) % 3;
+        _submenuIndex = (_submenuIndex + 1) % 2;
     }
 }
 
@@ -120,6 +128,10 @@ void Menu::activate()
     }
     if (_submenuOpen)
     {
+        if (_submenuIndex == 0 && _changeCallback != nullptr)
+        {
+            _changeCallback(selectedItem(), _changeContext);
+        }
         _submenuOpen = false;
         return;
     }
@@ -130,12 +142,20 @@ void Menu::activate()
         if (item.choiceCount > 0)
         {
             item.choiceIndex = (item.choiceIndex + 1) % item.choiceCount;
+            if (_changeCallback != nullptr)
+            {
+                _changeCallback(item, _changeContext);
+            }
         }
     }
     else if (item.kind == MenuItemKind::Submenu)
     {
         _submenuOpen  = true;
         _submenuIndex = 0;
+    }
+    else if (item.kind == MenuItemKind::Back)
+    {
+        _showingItems = false;
     }
     else if (!_tabs[_tabIndex].interactive)
     {
@@ -244,6 +264,10 @@ void Menu::formatItem(const MenuItem &item, char *buffer, size_t bufferSize) con
     else if (item.kind == MenuItemKind::Submenu)
     {
         snprintf(formattedText, sizeof(formattedText), "%s >", item.label);
+    }
+    else if (item.kind == MenuItemKind::Back)
+    {
+        snprintf(formattedText, sizeof(formattedText), "%s <", item.label);
     }
     else
     {
