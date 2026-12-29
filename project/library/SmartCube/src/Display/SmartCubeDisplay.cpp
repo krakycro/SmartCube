@@ -10,9 +10,18 @@ namespace SmartCube
 Display::Display()
     : Adafruit_SSD1306(SmartCubeConfig::ScreenWidth, SmartCubeConfig::ScreenHeight, &Wire,
                        SmartCubeConfig::OledResetPin),
-      _lastRefreshAt(0), _refreshIntervalMs(1000UL / SmartCubeConfig::DisplayRefreshFrequencyHz), _toastStartedAt(0),
-      _toastDurationMs(0), _toastTextX(0), _toastTextY(0), _toastTextWidth(0), _toastTextHeight(0), _toastText{},
-      _ready(false), _refreshed(false), _toastActive(false)
+      _lastRefreshAt(0),
+      _refreshIntervalMs(1000UL / SmartCubeConfig::DisplayRefreshFrequencyHz),
+      _toastStartedAt(0),
+      _toastDurationMs(0),
+      _toastTextX(0),
+      _toastTextY(0),
+      _toastTextWidth(0),
+      _toastTextHeight(0),
+      _toastText{},
+      _ready(false),
+      _refreshed(false),
+      _toastActive(false)
 {
 }
 
@@ -93,8 +102,8 @@ bool Display::showToast(const char *text, unsigned long durationMs)
     const int16_t previousCursorX      = getCursorX();
     const int16_t previousCursorY      = getCursorY();
 
-    setFont(nullptr);
-    setTextSize(1);
+    setFont(SmartCubeConfig::ToastFont);
+    setTextSize(SmartCubeConfig::ToastSize);
     int16_t textOffsetX = 0;
     int16_t textOffsetY = 0;
     uint16_t textWidth  = 0;
@@ -106,10 +115,10 @@ bool Display::showToast(const char *text, unsigned long durationMs)
     setTextColor(previousTextColor, previousTextBgColor);
     setCursor(previousCursorX, previousCursorY);
 
-    const int16_t maxTextWidth  = SmartCubeConfig::ScreenWidth -
-                                  2 * (SmartCubeConfig::ToastHorizontalPadding + SmartCubeConfig::ToastScreenMargin);
-    const int16_t maxTextHeight = SmartCubeConfig::ScreenHeight -
-                                  2 * (SmartCubeConfig::ToastVerticalPadding + SmartCubeConfig::ToastScreenMargin);
+    const int16_t maxTextWidth  = SmartCubeConfig::ScreenWidth
+                                  - 2 * (SmartCubeConfig::ToastHorizontalPadding + SmartCubeConfig::ToastScreenMargin);
+    const int16_t maxTextHeight = SmartCubeConfig::ScreenHeight
+                                  - 2 * (SmartCubeConfig::ToastVerticalPadding + SmartCubeConfig::ToastScreenMargin);
     if (textWidth == 0 || textHeight == 0 || textWidth > maxTextWidth || textHeight > maxTextHeight)
     {
         return false;
@@ -189,8 +198,8 @@ void Display::drawToast(const Settings &settings, unsigned long now)
     const int16_t previousCursorX      = getCursorX();
     const int16_t previousCursorY      = getCursorY();
 
-    setFont(nullptr);
-    setTextSize(1);
+    setFont(SmartCubeConfig::ToastFont);
+    setTextSize(SmartCubeConfig::ToastSize);
     setTextColor((settings.toastColorInverted ? SmartCubeConfig::ToastBgColor : SmartCubeConfig::ToastColor));
     setCursor(boxX + (boxWidth - _toastTextWidth) / 2 - _toastTextX,
               boxY + (boxHeight - _toastTextHeight) / 2 - _toastTextY);
@@ -207,6 +216,50 @@ void Display::refresh(unsigned long now)
     Adafruit_SSD1306::display();
     _lastRefreshAt = now;
     _refreshed     = true;
+}
+
+bool Display::drawText(uint8_t x, uint8_t y, const char *text, bool inverted)
+{
+    if (!_ready || text == nullptr || text[0] == '\0')
+    {
+        return false;
+    }
+
+    GFXfont *const previousFont        = getFont();
+    const uint8_t previousTextSizeX    = getTextSizeX();
+    const uint8_t previousTextSizeY    = getTextSizeY();
+    const uint16_t previousTextColor   = getTextColor();
+    const uint16_t previousTextBgColor = getTextBgColor();
+    const int16_t previousCursorX      = getCursorX();
+    const int16_t previousCursorY      = getCursorY();
+
+    setFont(SmartCubeConfig::TextFont);
+    setTextSize(SmartCubeConfig::TextSize);
+    int16_t textOffsetX = 0;
+    int16_t textOffsetY = 0;
+    uint16_t textWidth  = 0;
+    uint16_t textHeight = 0;
+    getTextBounds(text, 0, 0, &textOffsetX, &textOffsetY, &textWidth, &textHeight);
+
+    const int16_t maxTextWidth  = SmartCubeConfig::ScreenWidth
+                                  - 2 * (SmartCubeConfig::ToastHorizontalPadding + SmartCubeConfig::ToastScreenMargin);
+    const int16_t maxTextHeight = SmartCubeConfig::ScreenHeight
+                                  - 2 * (SmartCubeConfig::ToastVerticalPadding + SmartCubeConfig::ToastScreenMargin);
+    if (textWidth == 0 || textHeight == 0 || textWidth > maxTextWidth || textHeight > maxTextHeight)
+    {
+        return false;
+    }
+
+    setTextColor((inverted ? SmartCubeConfig::TextColor : SmartCubeConfig::TextBgColor));
+    setCursor(x, y);
+    print(text);
+
+    setFont(previousFont);
+    setTextSize(previousTextSizeX, previousTextSizeY);
+    setTextColor(previousTextColor, previousTextBgColor);
+    setCursor(previousCursorX, previousCursorY);
+
+    return true;
 }
 
 } // namespace SmartCube

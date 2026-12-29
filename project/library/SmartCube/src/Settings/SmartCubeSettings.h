@@ -23,10 +23,13 @@ struct Settings
     uint8_t displayRefreshFrequencyHz;
     uint8_t displayContrast;
     uint8_t displayColor;
+    uint8_t toastColorInverted;
+
     unsigned int beepFrequencyHz;
     unsigned long beepDurationMs;
+    bool beepMuted;
+
     uint32_t testVariable;
-    uint8_t toastColorInverted;
 };
 
 } // namespace SmartCube

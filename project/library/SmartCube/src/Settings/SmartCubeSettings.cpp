@@ -56,17 +56,26 @@ bool writeFloatLine(Print &output, const char *key, float value)
 
 Settings::Settings()
     : displayRefreshFrequencyHz(SmartCubeConfig::DisplayRefreshFrequencyHz),
-      displayContrast(SmartCubeConfig::OledContrast), displayColor(SmartCubeConfig::OledColor),
-      beepFrequencyHz(SmartCubeConfig::BeepFrequencyHz), beepDurationMs(SmartCubeConfig::BeepDurationMs),
-      testVariable(SmartCubeConfig::TestVariable), toastColorInverted(SmartCubeConfig::ToastColorInverted)
+      displayContrast(SmartCubeConfig::OledContrast),
+      displayColor(SmartCubeConfig::OledColor),
+      toastColorInverted(SmartCubeConfig::ToastColorInverted),
+      beepFrequencyHz(SmartCubeConfig::Buzzer::BeepFrequencyHz),
+      beepDurationMs(SmartCubeConfig::Buzzer::BeepDurationMs),
+      beepMuted(SmartCubeConfig::Buzzer::BeepMuted),
+      testVariable(SmartCubeConfig::TestVariable)
 {
 }
 
 bool Settings::isValid() const
 {
-    return displayRefreshFrequencyHz >= 1 && displayRefreshFrequencyHz <= 60 && beepFrequencyHz >= 20 &&
-           beepFrequencyHz <= 20000 && beepDurationMs >= 1 && beepDurationMs <= 5000 && testVariable >= 1 &&
-           testVariable <= 10000;
+    return displayRefreshFrequencyHz >= 1
+           && displayRefreshFrequencyHz <= 60
+           && beepFrequencyHz >= 20
+           && beepFrequencyHz <= 20000
+           && beepDurationMs >= 1
+           && beepDurationMs <= 5000
+           && testVariable >= 1
+           && testVariable <= 10000;
 }
 
 unsigned long Settings::displayRefreshIntervalMs() const
@@ -81,8 +90,6 @@ void Settings::print(Display &display) const
     display.println("Hz");
     display.print("Contrast: ");
     display.println(displayContrast);
-    display.print("Color: ");
-    display.println(displayColor);
     display.print("Beep: ");
     display.print(beepFrequencyHz);
     display.print("Hz ");
@@ -110,38 +117,28 @@ bool Settings::setValue(const String &name, const String &value)
             return false;
         displayContrast = static_cast<uint8_t>(integer);
     }
-    else if (name == "display.color")
+    else if (name == "display.toast_inverted")
     {
-        if (!parseInteger(value, 255, integer))
-            return false;
-        displayColor = static_cast<uint8_t>(integer);
-    }
-    else if (name == "buzzer.frequency_hz")
-    {
-        if (!parseInteger(value, 20000, integer) || integer < 20)
-            return false;
-        beepFrequencyHz = static_cast<unsigned int>(integer);
-    }
-    else if (name == "buzzer.duration_ms")
-    {
-        if (!parseInteger(value, 5000, integer) || integer < 1)
-            return false;
-        beepDurationMs = integer;
-    }
-    else if (name == "toast.color_inverted")
-    {
-        if (value == "true" || value == "1")
-        {
-            toastColorInverted = 1;
-        }
-        else if (value == "false" || value == "0")
+        if (value == "false" || value == "0")
         {
             toastColorInverted = 0;
         }
         else
         {
-            return false;
+            toastColorInverted = 1;
         }
+    }
+    else if (name == String(SmartCubeConfig::BuzzerName) + ".frequency_hz")
+    {
+        if (!parseInteger(value, 20000, integer) || integer < 20)
+            return false;
+        beepFrequencyHz = static_cast<unsigned int>(integer);
+    }
+    else if (name == String(SmartCubeConfig::BuzzerName) + ".duration_ms")
+    {
+        if (!parseInteger(value, 5000, integer) || integer < 1)
+            return false;
+        beepDurationMs = integer;
     }
     else if (name == "test.variable")
     {
@@ -164,12 +161,15 @@ bool Settings::writeIni(Print &output) const
         return false;
     }
 
-    return output.println("[display]") > 0 && writeIntegerLine(output, "refresh_hz", displayRefreshFrequencyHz) &&
-           writeIntegerLine(output, "contrast", displayContrast) && writeIntegerLine(output, "color", displayColor) &&
-           output.println("[buzzer]") > 0 && writeIntegerLine(output, "frequency_hz", beepFrequencyHz) &&
-           writeIntegerLine(output, "duration_ms", beepDurationMs) && output.println("[toast]") > 0 &&
-           writeIntegerLine(output, "color_inverted", toastColorInverted) && output.println("[test]") > 0 &&
-           writeIntegerLine(output, "variable", testVariable);
+    return output.println("[display]") > 0
+           && writeIntegerLine(output, "refresh_hz", displayRefreshFrequencyHz)
+           && writeIntegerLine(output, "contrast", displayContrast)
+           && writeIntegerLine(output, "toast_inverted", toastColorInverted)
+           && output.println("[" + String(SmartCubeConfig::BuzzerName) + "]") > 0
+           && writeIntegerLine(output, "frequency_hz", beepFrequencyHz)
+           && writeIntegerLine(output, "duration_ms", beepDurationMs)
+           && output.println("[test]") > 0
+           && writeIntegerLine(output, "variable", testVariable);
 }
 
 } // namespace SmartCube

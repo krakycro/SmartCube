@@ -21,6 +21,7 @@ class Display : public Adafruit_SSD1306
     void clearToast();
     void refreshNow();
     void update(const Settings &settings);
+    bool drawText(uint8_t x, uint8_t y, const char *text, bool inverted);
 
   private:
     void drawToast(const Settings &settings, unsigned long now);

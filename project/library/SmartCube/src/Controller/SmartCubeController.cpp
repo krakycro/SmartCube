@@ -107,16 +107,16 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
     return true;
 }
 
-void Controller::update()
-{
-    SettingsTerminal settingsTerminal;
-    if (settingsTerminal.pollSerialUpload(_display, _settings))
-    {
-        this->begin(_settings);
-    }
-    _display.update(_settings);
-    _buttons.update();
-}
+// void Controller::update()
+// {
+//     SettingsTerminal settingsTerminal;
+//     if (settingsTerminal.pollSerialUpload(_display, _settings))
+//     {
+//         this->begin(_settings);
+//     }
+//     _display.update(_settings);
+//     _buttons.update();
+// }
 
 bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRenderer renderFrame)
 {
@@ -126,7 +126,7 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
         return false;
     }
 
-    void *context = configFrame != nullptr ? configFrame() : nullptr;
+    void *context = configFrame != nullptr ? configFrame(*this) : nullptr;
     if (context == nullptr)
     {
         this->displayError("Failed to create context from configFrame.");
@@ -135,6 +135,7 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
 
     if (initFrame != nullptr)
     {
+        _buttons.clearHandlers();
         const bool initialization = initFrame(*this, context);
         if (!initialization)
         {
@@ -157,14 +158,15 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
         if (now - _lastFrameAt >= _settings.displayRefreshIntervalMs())
         {
             _display.clearDisplay();
-            const bool keepRunning = renderFrame(*this, context);
+            status.active = renderFrame(*this, context);
             _buttons.update();
             _display.update(_settings);
             _lastFrameAt = millis();
-            if (!keepRunning)
+            if (status.active != status.previous)
             {
-                this->end("Shutting down...");
-                return true;
+                // this->end("Shutting down...");
+                status.previous = status.active;
+                break; // return true;
             }
         }
         delay(SmartCubeConfig::DisplayPollIntervalMs);
@@ -191,6 +193,23 @@ Buzzer &Controller::buzzer()
 const Settings &Controller::settings() const
 {
     return _settings;
+}
+
+bool Controller::registerChannel(ControlCHannels ch, uint8_t id)
+{
+    if (_channelData[ch] != 0)
+    {
+        return false;
+    }
+
+    _channelData[ch] = id;
+
+    return true;
+}
+
+ControlCHannels Controller::getChannelStatus()
+{
+    return status.active;
 }
 
 } // namespace SmartCube

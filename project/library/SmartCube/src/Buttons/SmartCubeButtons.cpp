@@ -5,9 +5,16 @@ namespace SmartCube
 
 ButtonController::ButtonController()
     : _pins{SmartCubeConfig::ButtonLeftPin, SmartCubeConfig::ButtonMiddlePin, SmartCubeConfig::ButtonRightPin},
-      _states{}, _pressHandlers{}, _clickHandlers{}, _holdHandlers{}, _longClickHandlers{},
-      _pressedLevel(SmartCubeConfig::ButtonPressedLevel), _debounceMs(SmartCubeConfig::ButtonDebounceMs),
-      _holdingMs(SmartCubeConfig::ButtonHoldHandlerMs), _longClickMs(SmartCubeConfig::ButtonLongClickMs), _begun(false)
+      _states{},
+      _pressHandlers{},
+      _clickHandlers{},
+      _holdHandlers{},
+      _longClickHandlers{},
+      _pressedLevel(SmartCubeConfig::ButtonPressedLevel),
+      _debounceMs(SmartCubeConfig::ButtonDebounceMs),
+      _holdingMs(SmartCubeConfig::ButtonHoldHandlerMs),
+      _longClickMs(SmartCubeConfig::ButtonLongClickMs),
+      _begun(false)
 {
 }
 
@@ -102,15 +109,20 @@ void ButtonController::update()
             }
         }
 
-        if (state.stablePressed && !state.holdFired && _holdHandlers[i].callback != nullptr &&
-            now - state.pressedAt >= _holdingMs && now - state.pressedAt < _longClickMs)
+        if (state.stablePressed
+            && !state.holdFired
+            && _holdHandlers[i].callback != nullptr
+            && now - state.pressedAt >= _holdingMs
+            && now - state.pressedAt < _longClickMs)
         {
             state.holdFired = true;
             invoke(_holdHandlers[i], static_cast<ButtonId>(i));
         }
 
-        if (state.stablePressed && !state.longClickFired && _longClickHandlers[i].callback != nullptr &&
-            now - state.pressedAt >= _longClickMs)
+        if (state.stablePressed
+            && !state.longClickFired
+            && _longClickHandlers[i].callback != nullptr
+            && now - state.pressedAt >= _longClickMs)
         {
             state.longClickFired = true;
             invoke(_longClickHandlers[i], static_cast<ButtonId>(i));

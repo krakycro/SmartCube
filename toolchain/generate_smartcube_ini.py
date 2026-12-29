@@ -7,9 +7,9 @@ import re
 SETTING_FIELDS = {
     "display.refresh_hz": ("DisplayRefreshFrequencyHz", False),
     "display.contrast": ("OledContrast", False),
+    "display.toast_inverted": ("ToastColorInverted", False),
     "buzzer.frequency_hz": ("BeepFrequencyHz", False),
     "buzzer.duration_ms": ("BeepDurationMs", False),
-    "toast.color_inverted": ("ToastColorInverted", False),
     "test.variable": ("TestVariable", False),
 }
 
@@ -53,9 +53,8 @@ def read_config(path: Path) -> dict[str, str]:
 
 def render_ini(values: dict[str, str]) -> str:
     sections = {
-        "display": ("display.refresh_hz", "display.contrast"),
+        "display": ("display.refresh_hz", "display.contrast", "display.toast_inverted"),
         "buzzer": ("buzzer.frequency_hz", "buzzer.duration_ms"),
-        "toast": ("toast.color_inverted",),
         "test": ("test.variable",),
     }
 

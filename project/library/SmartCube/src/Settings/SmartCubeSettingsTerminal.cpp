@@ -101,8 +101,11 @@ bool SettingsTerminal::pollSerialUpload(Display &display, Settings &settings) co
             const bool isUploadCommand = strncmp(command, "SCFG/1 ", 7) == 0;
             char *end                  = nullptr;
             const unsigned long size   = isUploadCommand ? strtoul(command + 7, &end, 10) : 0;
-            const bool validSize       = isUploadCommand && end != command + 7 && *end == '\0' && size > 0 &&
-                                         size <= SmartCubeConfig::SerialSettingsUploadMaxBytes;
+            const bool validSize       = isUploadCommand
+                                         && end != command + 7
+                                         && *end == '\0'
+                                         && size > 0
+                                         && size <= SmartCubeConfig::SerialSettingsUploadMaxBytes;
             commandLength              = 0;
 
             if (!isUploadCommand)

@@ -48,9 +48,11 @@ inline void handleCubeDemoLongClick(SmartCube::ButtonId button, void *context)
     }
 }
 
-void *configCubeDemo()
+void *configCubeDemo(SmartCube::Controller &controller)
 {
     static CubeDemoState state;
+    state = CubeDemoState();
+    controller.registerChannel(SmartCube::ControlCHannels::CH_MAIN, 2u);
     return &state;
 }
 
@@ -76,11 +78,11 @@ inline bool initCubeDemo(SmartCube::Controller &controller, void *context)
     return true;
 }
 
-inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context)
+inline SmartCube::ControlCHannels interactiveCubeDemo(SmartCube::Controller &controller, void *context)
 {
     if (context == nullptr)
     {
-        return false;
+        return SmartCube::ControlCHannels::CH_INIT;
     }
     CubeDemoState &state        = *static_cast<CubeDemoState *>(context);
     SmartCube::Display &display = controller.display();
@@ -93,7 +95,7 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
 
     if (state.shutdownRequested)
     {
-        return false;
+        return SmartCube::ControlCHannels::CH_MENU;
     }
 
     // Draw either image or cube
@@ -184,5 +186,5 @@ inline bool interactiveCubeDemo(SmartCube::Controller &controller, void *context
     state.oldTS = newTS;
     delay(controller.settings().testVariable);
 
-    return true;
+    return SmartCube::ControlCHannels::CH_MAIN;
 }

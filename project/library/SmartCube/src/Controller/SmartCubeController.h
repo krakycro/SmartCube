@@ -8,12 +8,36 @@
 namespace SmartCube
 {
 
+enum ControlCHannels
+{
+    CH_INIT = 0,
+    CH_MAIN,
+    CH_MENU,
+    CH_EDIT,
+    CH_01,
+    CH_02,
+    CH_03,
+    CH_04,
+    CH_05,
+    CH_06,
+    CH_07,
+    CH_08,
+    CH_OFF,
+    CH_MAX
+};
+
+struct ControllStatus
+{
+    ControlCHannels active;
+    ControlCHannels previous;
+};
+
 class Controller
 {
   public:
-    using FrameRenderer  = bool (*)(Controller &controller, void *context);
+    using FrameRenderer  = SmartCube::ControlCHannels (*)(Controller &controller, void *context);
     using InitRenderer   = bool (*)(Controller &controller, void *context);
-    using ConfigRenderer = void *(*)();
+    using ConfigRenderer = void *(*)(SmartCube::Controller &controller);
 
     bool begin();
     bool begin(const Settings &settings);
@@ -25,11 +49,16 @@ class Controller
     Buzzer &buzzer();
     const Settings &settings() const;
 
+    bool registerChannel(ControlCHannels ch, uint8_t id);
+    ControlCHannels getChannelStatus();
+
   private:
     bool beginWithSettings(const Settings &settings, bool loadFromFilesystem);
     void displayError(const char *message);
     void end(const char *message);
 
+    ControllStatus status;
+    uint8_t _channelData[ControlCHannels::CH_MAX];
     Display _display;
     ButtonController _buttons;
     Buzzer _buzzer;

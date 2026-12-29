@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Adafruit_SSD1306.h>
 #include <Arduino.h>
 
 namespace SmartCubeConfig
@@ -16,9 +17,15 @@ static constexpr uint8_t ScreenHeight   = 64;
 static constexpr int8_t OledResetPin    = -1;
 static constexpr uint8_t OledI2cAddress = 0x3C;
 static constexpr uint8_t OledRotation   = 2;
+static constexpr uint8_t TextColor      = 1;
+static constexpr uint8_t TextBgColor    = 0;
+static constexpr GFXfont *TextFont      = 0;
+static constexpr uint8_t TextSize       = 1;
 // Toast configuration
-static constexpr uint8_t ToastColor                   = 1;
-static constexpr uint8_t ToastBgColor                 = 0;
+static constexpr uint8_t ToastColor                   = TextColor;
+static constexpr uint8_t ToastBgColor                 = TextBgColor;
+static constexpr GFXfont *ToastFont                   = 0;
+static constexpr uint8_t ToastSize                    = 1;
 static constexpr uint8_t ToastColorInverted           = 0;
 static constexpr unsigned long ToastDefaultDurationMs = 2000UL;
 static constexpr uint8_t ToastHorizontalPadding       = 8;
@@ -50,9 +57,14 @@ static constexpr unsigned long ButtonDebounceMs    = 20;
 static constexpr unsigned long ButtonHoldHandlerMs = 500;
 static constexpr unsigned long ButtonLongClickMs   = 2000;
 // Buzzer configuration
+static constexpr char BuzzerName[] = "buzzer";
+namespace Buzzer
+{
 static constexpr uint8_t BuzzerPin            = D3;
 static constexpr unsigned int BeepFrequencyHz = 1000;
 static constexpr unsigned long BeepDurationMs = 100;
+static constexpr bool BeepMuted               = false;
+} // namespace Buzzer
 // Battery configuration
 static constexpr uint8_t BatteryAdcPin            = A0;
 static constexpr float BatteryAdcMaximum          = 1023.0f;

@@ -11,7 +11,7 @@ namespace SmartCube
 class Buzzer
 {
   public:
-    explicit Buzzer(uint8_t pin = SmartCubeConfig::BuzzerPin);
+    explicit Buzzer(uint8_t pin = SmartCubeConfig::Buzzer::BuzzerPin);
 
     void begin();
     void setDefaultBeep(const Settings &settings);
@@ -23,10 +23,11 @@ class Buzzer
     uint8_t _pin;
     unsigned int _defaultFrequencyHz;
     unsigned long _defaultDurationMs;
+    bool _isMuted = false;
 };
 
-inline void beep(unsigned int frequencyHz = SmartCubeConfig::BeepFrequencyHz,
-                 unsigned long durationMs = SmartCubeConfig::BeepDurationMs)
+inline void beep(unsigned int frequencyHz = SmartCubeConfig::Buzzer::BeepFrequencyHz,
+                 unsigned long durationMs = SmartCubeConfig::Buzzer::BeepDurationMs)
 {
     static Buzzer defaultBuzzer;
     static bool initialized = false;

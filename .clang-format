@@ -14,6 +14,9 @@ AllowShortLoopsOnASingleLine: false
 AllowShortIfStatementsOnASingleLine: Never
 
 BreakBeforeBraces: Allman
+BreakBeforeBinaryOperators: NonAssignment
+BreakBinaryOperations: RespectPrecedence
+PackConstructorInitializers: Never
 DerivePointerAlignment: false
 PointerAlignment: Right
 ReferenceAlignment: Right

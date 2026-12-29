@@ -3,6 +3,7 @@
 #include <SmartCube.h>
 
 #include "SmartCube/cubeDemo.h"
+#include "SmartCube/cubeMenu.h"
 
 SmartCube::Controller smartCube;
 
@@ -20,5 +21,17 @@ void setup()
 
 void loop()
 {
-    smartCube.run(configCubeDemo, initCubeDemo, interactiveCubeDemo);
+    switch (smartCube.getChannelStatus())
+    {
+    case SmartCube::ControlCHannels::CH_MAIN:
+        smartCube.run(configCubeDemo, initCubeDemo, interactiveCubeDemo);
+        break;
+    case SmartCube::ControlCHannels::CH_MENU:
+        smartCube.run(configCubeMenu, initCubeMenu, interactiveCubeMenu);
+        break;
+    case SmartCube::ControlCHannels::CH_INIT:
+    default:
+        smartCube.run(configCubeMenu, initCubeMenu, interactiveCubeMenu);
+        break;
+    }
 }

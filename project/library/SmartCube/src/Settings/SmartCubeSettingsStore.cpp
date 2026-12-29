@@ -137,9 +137,9 @@ bool SettingsStore::receive(fs::FS &filesystem, Stream &source, size_t size, Set
         return false;
     }
 
-    size_t received             = 0;
-    unsigned long lastByteAt    = millis();
-    bool writeSucceeded         = true;
+    size_t received          = 0;
+    unsigned long lastByteAt = millis();
+    bool writeSucceeded      = true;
     while (received < size)
     {
         if (source.available())
