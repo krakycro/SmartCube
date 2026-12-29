@@ -19,12 +19,12 @@ static constexpr uint8_t OledI2cAddress = 0x3C;
 static constexpr uint8_t OledRotation   = 2;
 static constexpr uint8_t TextColor      = 1;
 static constexpr uint8_t TextBgColor    = 0;
-static constexpr GFXfont *TextFont      = 0;
+static constexpr GFXfont *TextFont      = nullptr;
 static constexpr uint8_t TextSize       = 1;
 // Toast configuration
 static constexpr uint8_t ToastColor                   = TextColor;
 static constexpr uint8_t ToastBgColor                 = TextBgColor;
-static constexpr GFXfont *ToastFont                   = 0;
+static constexpr GFXfont *ToastFont                   = nullptr;
 static constexpr uint8_t ToastSize                    = 1;
 static constexpr uint8_t ToastColorInverted           = 0;
 static constexpr unsigned long ToastDefaultDurationMs = 2000UL;

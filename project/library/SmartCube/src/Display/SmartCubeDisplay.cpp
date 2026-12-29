@@ -218,7 +218,7 @@ void Display::refresh(unsigned long now)
     _refreshed     = true;
 }
 
-bool Display::drawText(uint8_t x, uint8_t y, const char *text, bool inverted)
+bool Display::drawText(uint8_t x, uint8_t y, const char *text, bool inverted, TextAlign align)
 {
     if (!_ready || text == nullptr || text[0] == '\0')
     {
@@ -241,17 +241,28 @@ bool Display::drawText(uint8_t x, uint8_t y, const char *text, bool inverted)
     uint16_t textHeight = 0;
     getTextBounds(text, 0, 0, &textOffsetX, &textOffsetY, &textWidth, &textHeight);
 
-    const int16_t maxTextWidth  = SmartCubeConfig::ScreenWidth
-                                  - 2 * (SmartCubeConfig::ToastHorizontalPadding + SmartCubeConfig::ToastScreenMargin);
-    const int16_t maxTextHeight = SmartCubeConfig::ScreenHeight
-                                  - 2 * (SmartCubeConfig::ToastVerticalPadding + SmartCubeConfig::ToastScreenMargin);
-    if (textWidth == 0 || textHeight == 0 || textWidth > maxTextWidth || textHeight > maxTextHeight)
+    if (textWidth == 0
+        || textHeight == 0
+        || textWidth > SmartCubeConfig::ScreenWidth
+        || textHeight > SmartCubeConfig::ScreenHeight)
     {
         return false;
     }
 
-    setTextColor((inverted ? SmartCubeConfig::TextColor : SmartCubeConfig::TextBgColor));
-    setCursor(x, y);
+    const int16_t textX =
+        align == TextAlign::Right ? static_cast<int16_t>(x) - textWidth - textOffsetX : static_cast<int16_t>(x);
+    const int16_t fillX = textX + textOffsetX;
+
+    if (inverted)
+    {
+        fillRect(fillX, y + textOffsetY, textWidth, textHeight, SmartCubeConfig::TextColor);
+        setTextColor(SmartCubeConfig::TextBgColor);
+    }
+    else
+    {
+        setTextColor(SmartCubeConfig::TextColor);
+    }
+    setCursor(textX, y);
     print(text);
 
     setFont(previousFont);

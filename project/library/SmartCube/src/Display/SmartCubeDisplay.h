@@ -10,6 +10,12 @@ namespace SmartCube
 
 struct Settings;
 
+enum class TextAlign : uint8_t
+{
+    Left,
+    Right
+};
+
 class Display : public Adafruit_SSD1306
 {
   public:
@@ -21,7 +27,7 @@ class Display : public Adafruit_SSD1306
     void clearToast();
     void refreshNow();
     void update(const Settings &settings);
-    bool drawText(uint8_t x, uint8_t y, const char *text, bool inverted);
+    bool drawText(uint8_t x, uint8_t y, const char *text, bool inverted, TextAlign align = TextAlign::Left);
 
   private:
     void drawToast(const Settings &settings, unsigned long now);
