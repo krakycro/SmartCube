@@ -22,7 +22,7 @@ bool PersistentDataStore::load(PersistentData &data) const
 
     if (data.magic != DataMagic || data.version != DataVersion || data.checksum != calculateChecksum(data))
     {
-        data = {DataMagic, DataVersion, false, 0};
+        data = PersistentData();
         data.checksum = calculateChecksum(data);
         return false;
     }

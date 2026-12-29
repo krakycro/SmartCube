@@ -7,36 +7,33 @@ namespace CubeMenu
 static const char *const BooleanChoices[] = {"Off", "On"};
 
 static SmartCube::MenuItem InfoItems[] = {
-    {"Firmware", "2.0", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Battery", "4.12 V", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Charge", "100%", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Display", "128 x 64", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"I2C", "400 kHz", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Frmwrk", "Arduino", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Platf", "ESP8266", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Build", "Demo", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
+    {"Firmware", "2.0", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Battery", "4.12 V", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Charge", "100%", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Display", "128 x 64", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"I2C", "400 kHz", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Frmwrk", "Arduino", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Platf", "ESP8266", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Build", "Demo", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
 };
 
 static SmartCube::MenuItem ContactItems[] = {
-    {"Proj", "SmartCube", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Repo", "GitHub", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Author", "Krakycro", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Doc", "README", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"License", "Open", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
-    {"Version", "2.0", SmartCube::MenuItemKind::Display, nullptr, 0, 0},
+    {"Proj", "SmartCube", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Author", "Krakycro", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Version", "2.0", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
 };
 
 static SmartCube::MenuItem SettingsItems[] = {
-    {"Beep Mut", nullptr, SmartCube::MenuItemKind::Choice, BooleanChoices, 2, 0},
-    {"Reset", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0},
-    {"Save", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0},
-    {"Back", nullptr, SmartCube::MenuItemKind::Back, nullptr, 0, 0},
+    {"Beep Mut", nullptr, SmartCube::MenuItemKind::Choice, BooleanChoices, 2, 0, nullptr},
+    {"Reset", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0, nullptr},
+    {"Save", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0, nullptr},
+    {"Back", nullptr, SmartCube::MenuItemKind::Back, nullptr, 0, 0, nullptr},
 };
 
 static const SmartCube::MenuTab Tabs[] = {
-    {"Info", InfoItems, sizeof(InfoItems) / sizeof(InfoItems[0]), false},
-    {"Settings", SettingsItems, sizeof(SettingsItems) / sizeof(SettingsItems[0]), true},
-    {"Contact", ContactItems, sizeof(ContactItems) / sizeof(ContactItems[0]), false},
+    {"Info", InfoItems, sizeof(InfoItems) / sizeof(InfoItems[0]), false, false, false},
+    {"Settings", SettingsItems, sizeof(SettingsItems) / sizeof(SettingsItems[0]), true, false, false},
+    {"Contact", ContactItems, sizeof(ContactItems) / sizeof(ContactItems[0]), false, false, true},
 };
 
 } // namespace CubeMenu
@@ -136,8 +133,7 @@ inline void handleCubeMenuLongClick(SmartCube::ButtonId button, void *context)
 void *configCubeMenu(SmartCube::Controller &controller)
 {
     static CubeMenuState state;
-    state                = CubeMenuState();
-    state.persistentData = {0x534D4350UL, 1, false, 0};
+    state = CubeMenuState();
     SmartCube::PersistentDataStore store;
     store.load(state.persistentData);
     state.menu.setTabs(CubeMenu::Tabs, sizeof(CubeMenu::Tabs) / sizeof(CubeMenu::Tabs[0]));
@@ -175,5 +171,5 @@ inline SmartCube::ControlCHannels interactiveCubeMenu(SmartCube::Controller &con
 
     CubeMenuState &state = *static_cast<CubeMenuState *>(context);
     state.menu.render(controller.display());
-    return state.menu.isExitRequested() ? SmartCube::ControlCHannels::CH_MAIN : SmartCube::ControlCHannels::CH_MENU;
+    return state.menu.isExitRequested() ? SmartCube::ControlCHannels::CH_INIT : SmartCube::ControlCHannels::CH_MENU;
 }

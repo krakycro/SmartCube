@@ -1,0 +1,156 @@
+#include <SmartCube.h>
+#include <string.h>
+
+namespace CubeTerminal
+{
+
+static const bool IconHome[10][10] = {
+    {false, false, false, false, false, false, false, false, false, false},
+    {false, false, false, true, true, true, true, false, false, false},
+    {false, false, true, true, true, true, true, true, false, false},
+    {false, true, true, false, false, false, false, true, true, false},
+    {true, true, false, false, false, false, false, false, true, true},
+    {true, true, false, true, true, true, true, false, true, true},
+    {true, true, false, true, false, false, true, false, true, true},
+    {true, true, false, true, false, false, true, false, true, true},
+    {true, true, false, true, true, true, true, false, true, true},
+    {false, false, false, false, false, false, false, false, false, false},
+};
+
+static const bool IconGear[10][10] = {
+    {false, false, false, true, true, true, true, false, false, false},
+    {false, false, true, false, false, false, false, true, false, false},
+    {false, true, false, false, true, true, false, false, true, false},
+    {true, false, false, true, false, false, true, false, false, true},
+    {true, false, true, false, false, false, false, true, false, true},
+    {true, false, true, false, false, false, false, true, false, true},
+    {true, false, false, true, false, false, true, false, false, true},
+    {false, true, false, false, true, true, false, false, true, false},
+    {false, false, true, false, false, false, false, true, false, false},
+    {false, false, false, true, true, true, true, false, false, false},
+};
+
+static const bool IconTerminal[10][10] = {
+    {false, false, false, false, false, false, false, false, false, false},
+    {false, true, true, false, false, false, false, false, false, false},
+    {false, false, true, true, false, false, false, false, false, false},
+    {false, false, false, true, true, false, false, false, false, false},
+    {false, false, false, false, true, true, false, false, false, false},
+    {false, false, false, false, true, true, false, false, false, false},
+    {false, false, false, true, true, false, false, false, false, false},
+    {false, false, true, true, false, false, false, false, false, false},
+    {false, true, true, false, false, false, false, false, false, false},
+    {false, false, false, false, false, false, false, false, false, false},
+};
+
+static SmartCube::MenuItem Items[] = {
+    {"Home", nullptr, SmartCube::MenuItemKind::Display, nullptr, 0, 0, &IconHome},
+    {"Cube", nullptr, SmartCube::MenuItemKind::Display, nullptr, 0, 0, &IconGear},
+    {"Menu", nullptr, SmartCube::MenuItemKind::Display, nullptr, 0, 0, &IconTerminal},
+};
+
+static const SmartCube::MenuTab Tabs[] = {
+    {"Terminal", Items, sizeof(Items) / sizeof(Items[0]), true, true, false},
+};
+
+} // namespace CubeTerminal
+
+struct CubeTerminalState
+{
+    SmartCube::Controller *controller = nullptr;
+    SmartCube::Menu menu;
+    SmartCube::ControlCHannels targetChannel = SmartCube::ControlCHannels::CH_EDIT;
+};
+
+inline void handleCubeTerminalClick(SmartCube::ButtonId button, void *context)
+{
+    CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
+    if (button == SmartCube::ButtonId::Left)
+    {
+        state.menu.previousItem();
+    }
+    else if (button == SmartCube::ButtonId::Right)
+    {
+        state.menu.nextItem();
+    }
+    else
+    {
+        state.menu.activate();
+    }
+    state.controller->buzzer().beep();
+}
+
+inline void handleCubeTerminalLongClick(SmartCube::ButtonId button, void *context)
+{
+    if (button == SmartCube::ButtonId::Middle)
+    {
+        static_cast<CubeTerminalState *>(context)->menu.back();
+    }
+}
+
+inline void handleCubeTerminalIcon(const SmartCube::MenuItem &item, void *context)
+{
+    CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
+    if (item.label != nullptr && strcmp(item.label, "Cube") == 0)
+    {
+        state.targetChannel = SmartCube::ControlCHannels::CH_MAIN;
+    }
+    else if (item.label != nullptr && strcmp(item.label, "Menu") == 0)
+    {
+        state.targetChannel = SmartCube::ControlCHannels::CH_MENU;
+    }
+    state.controller->display().showToast(item.label);
+}
+
+void *configCubeTerminal(SmartCube::Controller &controller)
+{
+    static CubeTerminalState state;
+    state = CubeTerminalState();
+    state.menu.setTabs(CubeTerminal::Tabs, sizeof(CubeTerminal::Tabs) / sizeof(CubeTerminal::Tabs[0]));
+    state.menu.setHeaderVisible(false);
+    state.menu.showItems();
+    state.menu.setChangeHandler(handleCubeTerminalIcon, &state);
+    controller.registerChannel(SmartCube::ControlCHannels::CH_INIT, 3u);
+    return &state;
+}
+
+inline bool initCubeTerminal(SmartCube::Controller &controller, void *context)
+{
+    if (context == nullptr)
+    {
+        return false;
+    }
+
+    CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
+    state.controller         = &controller;
+
+    SmartCube::ButtonController &buttons = controller.buttons();
+    buttons.setClickHandler(SmartCube::ButtonId::Left, handleCubeTerminalClick, &state);
+    buttons.setClickHandler(SmartCube::ButtonId::Middle, handleCubeTerminalClick, &state);
+    buttons.setClickHandler(SmartCube::ButtonId::Right, handleCubeTerminalClick, &state);
+    buttons.setLongClickHandler(SmartCube::ButtonId::Middle, handleCubeTerminalLongClick, &state);
+    return true;
+}
+
+inline SmartCube::ControlCHannels interactiveCubeTerminal(SmartCube::Controller &controller, void *context)
+{
+    if (context == nullptr)
+    {
+        return SmartCube::ControlCHannels::CH_INIT;
+    }
+
+    SmartCube::Display &display = controller.display();
+
+    display.setTextSize(2);
+    display.setCursor(10, 0);
+    display.println("SmartCube");
+    display.setTextSize(1);
+    display.setCursor(42, 18);
+    display.println("version");
+    display.setCursor(54, 28);
+    display.println("2.0");
+
+    CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
+    state.menu.render(controller.display());
+    return state.targetChannel;
+}

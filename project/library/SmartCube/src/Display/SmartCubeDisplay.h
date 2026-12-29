@@ -28,6 +28,7 @@ class Display : public Adafruit_SSD1306
     void refreshNow();
     void update(const Settings &settings);
     bool drawText(uint8_t x, uint8_t y, const char *text, bool inverted, TextAlign align = TextAlign::Left);
+    bool drawIcon(uint8_t x, uint8_t y, const bool (&pixels)[10][10], bool inverted = false);
 
   private:
     void drawToast(const Settings &settings, unsigned long now);

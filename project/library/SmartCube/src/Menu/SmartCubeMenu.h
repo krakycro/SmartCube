@@ -23,6 +23,7 @@ struct MenuItem
     const char *const *choices;
     uint8_t choiceCount;
     uint8_t choiceIndex;
+    const bool (*icon)[10][10];
 };
 
 using MenuItemCallback = void (*)(const MenuItem &item, void *context);
@@ -33,6 +34,8 @@ struct MenuTab
     const MenuItem *items;
     uint8_t itemCount;
     bool interactive;
+    bool iconMode;
+    bool exitOnMiddle;
 };
 
 class Menu
@@ -42,6 +45,8 @@ class Menu
 
     void setTabs(const MenuTab *tabs, uint8_t tabCount);
     void setChangeHandler(MenuItemCallback callback, void *context = nullptr);
+    void setHeaderVisible(bool visible);
+    void showItems();
     void reset();
 
     void previousTab();
@@ -73,6 +78,7 @@ class Menu
     bool _showingItems;
     bool _submenuOpen;
     bool _exitRequested;
+    bool _headerVisible;
 };
 
 } // namespace SmartCube

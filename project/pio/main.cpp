@@ -4,6 +4,7 @@
 
 #include "SmartCube/cubeDemo.h"
 #include "SmartCube/cubeMenu.h"
+#include "SmartCube/cubeTerminal.h"
 
 SmartCube::Controller smartCube;
 
@@ -31,7 +32,7 @@ void loop()
         break;
     case SmartCube::ControlCHannels::CH_INIT:
     default:
-        smartCube.run(configCubeMenu, initCubeMenu, interactiveCubeMenu);
+        smartCube.run(configCubeTerminal, initCubeTerminal, interactiveCubeTerminal);
         break;
     }
 }

@@ -273,4 +273,38 @@ bool Display::drawText(uint8_t x, uint8_t y, const char *text, bool inverted, Te
     return true;
 }
 
+bool Display::drawIcon(uint8_t x, uint8_t y, const bool (&pixels)[10][10], bool inverted)
+{
+    if (!_ready)
+    {
+        return false;
+    }
+
+    const int16_t iconRight  = static_cast<int16_t>(x) + 9;
+    const int16_t iconBottom = static_cast<int16_t>(y) + 9;
+    if (iconRight >= SmartCubeConfig::ScreenWidth || iconBottom >= SmartCubeConfig::ScreenHeight)
+    {
+        return false;
+    }
+
+    for (uint8_t row = 0; row < 10; ++row)
+    {
+        for (uint8_t column = 0; column < 10; ++column)
+        {
+            const bool corner  = (row == 0 || row == 9) && (column == 0 || column == 9);
+            const bool pixelOn = corner && inverted ? false : pixels[row][column] ^ inverted;
+            if (pixelOn)
+            {
+                drawPixel(x + column, y + row, SmartCubeConfig::TextColor);
+            }
+            else
+            {
+                drawPixel(x + column, y + row, SmartCubeConfig::TextBgColor);
+            }
+        }
+    }
+
+    return true;
+}
+
 } // namespace SmartCube
