@@ -20,12 +20,17 @@ void Buzzer::setDefaultBeep(const Settings &settings)
 {
     _defaultFrequencyHz = settings.beepFrequencyHz;
     _defaultDurationMs  = settings.beepDurationMs;
-    _isMuted            = settings.beepMuted;
+    _isMuted            = settings.perBeepMuted;
 }
 
 void Buzzer::setMuted(bool muted)
 {
     _isMuted = muted;
+}
+
+unsigned int Buzzer::defaultFrequencyHz() const
+{
+    return _defaultFrequencyHz;
 }
 
 void Buzzer::beep()

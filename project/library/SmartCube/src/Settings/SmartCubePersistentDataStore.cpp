@@ -10,7 +10,7 @@ namespace
 
 constexpr uint32_t DataMagic   = 0x534D4350UL;
 constexpr uint32_t DataVersion = 1;
-constexpr size_t EepromSize    = 64;
+constexpr size_t EepromSize    = 128;
 
 } // namespace
 
@@ -22,7 +22,7 @@ bool PersistentDataStore::load(PersistentData &data) const
 
     if (data.magic != DataMagic || data.version != DataVersion || data.checksum != calculateChecksum(data))
     {
-        data = PersistentData();
+        data          = PersistentData();
         data.checksum = calculateChecksum(data);
         return false;
     }
@@ -46,7 +46,10 @@ bool PersistentDataStore::save(const PersistentData &data) const
 
 uint32_t PersistentDataStore::calculateChecksum(const PersistentData &data)
 {
-    return data.magic ^ data.version ^ (data.beepMuted ? 0xA5A5A5A5UL : 0);
+    uint32_t checksum  = data.magic ^ data.version;
+    checksum          ^= data.beepMuted ? 0xA5A5A5A5UL : 0;
+    checksum          ^= data.brightness * 0x01010101UL;
+    return checksum;
 }
 
 } // namespace SmartCube

@@ -13,6 +13,19 @@ struct Settings;
 enum class TextAlign : uint8_t
 {
     Left,
+    Center,
+    Right
+};
+
+enum class HorizontalLineStyle : uint8_t
+{
+    Solid,
+    Dotted
+};
+
+enum class ToastPosition : uint8_t
+{
+    Center,
     Right
 };
 
@@ -23,14 +36,15 @@ class Display : public Adafruit_SSD1306
 
     bool begin(const Settings &settings);
     void setRuntimeConfiguration(const Settings &settings);
-    void dimLights();
-    void restoreLights();
+    void setContrast(uint8_t contrast);
     bool showToast(const char *text, unsigned long durationMs = SmartCubeConfig::ToastDefaultDurationMs);
-    bool showToast(const char *const *lines, uint8_t lineCount,
+    bool showToast(const char *const *lines, uint8_t lineCount, TextAlign align, ToastPosition position,
                    unsigned long durationMs = SmartCubeConfig::ToastDefaultDurationMs);
     void clearToast();
     void refreshNow();
     void update(const Settings &settings);
+    void drawHorizontalLine(int16_t x, int16_t y, int16_t width, uint16_t color,
+                            HorizontalLineStyle style = HorizontalLineStyle::Solid);
     bool drawText(uint8_t x, uint8_t y, const char *text, bool inverted = false, TextAlign align = TextAlign::Left);
     bool drawIcon(uint8_t x, uint8_t y,
                   const bool (&pixels)[SmartCubeConfig::TextBoxHeight][SmartCubeConfig::TextBoxWidth],
@@ -55,6 +69,8 @@ class Display : public Adafruit_SSD1306
     int16_t _toastLineOffsetsY[4];
     uint16_t _toastLineWidths[4];
     uint16_t _toastLineHeights[4];
+    TextAlign _toastAlign;
+    ToastPosition _toastPosition;
     bool _ready;
     bool _refreshed;
     bool _toastActive;

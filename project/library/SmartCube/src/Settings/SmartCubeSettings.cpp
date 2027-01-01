@@ -56,13 +56,14 @@ bool writeFloatLine(Print &output, const char *key, float value)
 
 Settings::Settings()
     : displayRefreshFrequencyHz(SmartCubeConfig::DisplayRefreshFrequencyHz),
-      displayContrast(SmartCubeConfig::OledContrast),
       displayColor(SmartCubeConfig::OledColor),
       toastColorInverted(SmartCubeConfig::ToastColorInverted),
       beepFrequencyHz(SmartCubeConfig::Buzzer::BeepFrequencyHz),
       beepDurationMs(SmartCubeConfig::Buzzer::BeepDurationMs),
-      beepMuted(SmartCubeConfig::Buzzer::BeepMuted),
-      testVariable(SmartCubeConfig::TestVariable)
+      testVariable(SmartCubeConfig::TestVariable),
+      // No need to initialize persistent settings here; they will be loaded from EEPROM or set to defaults elsewhere
+      perDisplayContrast(SmartCubeConfig::OledContrast)
+
 {
 }
 
@@ -89,7 +90,7 @@ void Settings::print(Display &display) const
     display.print(displayRefreshFrequencyHz);
     display.println("Hz");
     display.print("Contrast: ");
-    display.println(displayContrast);
+    display.println(perDisplayContrast);
     display.print("Beep: ");
     display.print(beepFrequencyHz);
     display.print("Hz ");
@@ -115,7 +116,7 @@ bool Settings::setValue(const String &name, const String &value)
     {
         if (!parseInteger(value, 255, integer))
             return false;
-        displayContrast = static_cast<uint8_t>(integer);
+        perDisplayContrast = static_cast<uint8_t>(integer);
     }
     else if (name == "display.toast_inverted")
     {
@@ -163,7 +164,7 @@ bool Settings::writeIni(Print &output) const
 
     return output.println("[display]") > 0
            && writeIntegerLine(output, "refresh_hz", displayRefreshFrequencyHz)
-           && writeIntegerLine(output, "contrast", displayContrast)
+           && writeIntegerLine(output, "contrast", perDisplayContrast)
            && writeIntegerLine(output, "toast_inverted", toastColorInverted)
            && output.println("[" + String(SmartCubeConfig::BuzzerName) + "]") > 0
            && writeIntegerLine(output, "frequency_hz", beepFrequencyHz)

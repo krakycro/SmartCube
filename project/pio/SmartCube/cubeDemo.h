@@ -25,7 +25,7 @@ inline void handleCubeDemoClick(SmartCube::ButtonId button, void *context)
         state.speed = 0.05f;
         break;
     }
-    state.controller->buzzer().beep();
+    state.controller->beep();
 }
 
 inline void handleCubeDemoHold(SmartCube::ButtonId button, void *context)
@@ -34,7 +34,7 @@ inline void handleCubeDemoHold(SmartCube::ButtonId button, void *context)
     {
         CubeDemoState &state = *static_cast<CubeDemoState *>(context);
         state.controller->display().showToast("Hold to shut down");
-        state.controller->buzzer().beep(2000);
+        state.controller->beep(2000);
     }
 }
 
@@ -105,7 +105,7 @@ inline SmartCube::ControlCHannels interactiveCubeDemo(SmartCube::Controller &con
 
     if (angle > -0.05f && angle < 0.05f)
     {
-        state.controller->buzzer().beep(2000);
+        state.controller->beep(2000);
         display.showToast("Beeeeeep!");
     }
 

@@ -50,7 +50,7 @@ static SmartCube::MenuItem Items[] = {
 };
 
 static const SmartCube::MenuTab Tabs[] = {
-    {"Terminal", Items, sizeof(Items) / sizeof(Items[0]), true, true, false},
+    {nullptr, Items, sizeof(Items) / sizeof(Items[0]), true, false},
 };
 
 } // namespace CubeTerminal
@@ -77,7 +77,7 @@ inline void handleCubeTerminalClick(SmartCube::ButtonId button, void *context)
     {
         state.menu.activate();
     }
-    state.controller->buzzer().beep();
+    state.controller->beep();
 }
 
 inline void handleCubeTerminalLongClick(SmartCube::ButtonId button, void *context)
@@ -91,15 +91,19 @@ inline void handleCubeTerminalLongClick(SmartCube::ButtonId button, void *contex
 inline void handleCubeTerminalIcon(const SmartCube::MenuItem &item, void *context)
 {
     CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
-    if (item.label != nullptr && strcmp(item.label, "Cube") == 0)
+    if (item.matches(SmartCube::MenuItemKind::Display, "Home"))
+    {
+        state.targetChannel = SmartCube::ControlCHannels::CH_INIT;
+    }
+    if (item.matches(SmartCube::MenuItemKind::Display, "Cube"))
     {
         state.targetChannel = SmartCube::ControlCHannels::CH_MAIN;
     }
-    else if (item.label != nullptr && strcmp(item.label, "Menu") == 0)
+    else if (item.matches(SmartCube::MenuItemKind::Display, "Menu"))
     {
         state.targetChannel = SmartCube::ControlCHannels::CH_MENU;
     }
-    state.controller->display().showToast(item.label);
+    // state.controller->display().showToast(item.label);
 }
 
 void *configCubeTerminal(SmartCube::Controller &controller)
@@ -107,7 +111,7 @@ void *configCubeTerminal(SmartCube::Controller &controller)
     static CubeTerminalState state;
     state = CubeTerminalState();
     state.menu.setTabs(CubeTerminal::Tabs, sizeof(CubeTerminal::Tabs) / sizeof(CubeTerminal::Tabs[0]));
-    state.menu.setHeaderVisible(false);
+    state.menu.setHeaderVisible(true, false);
     state.menu.showItems();
     state.menu.setChangeHandler(handleCubeTerminalIcon, &state);
     controller.registerChannel(SmartCube::ControlCHannels::CH_INIT, 3u);
@@ -123,6 +127,10 @@ inline bool initCubeTerminal(SmartCube::Controller &controller, void *context)
 
     CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
     state.controller         = &controller;
+
+    const SmartCube::BuzzerPacket loadingSound[] = {{900},  {900},  {900},  {1100}, {1300}, {1500}, {1700}, {1900},
+                                                    {1700}, {1500}, {1300}, {1100}, {900},  {900},  {900}};
+    controller.beep(loadingSound, sizeof(loadingSound) / sizeof(loadingSound[0]));
 
     SmartCube::ButtonController &buttons = controller.buttons();
     buttons.setClickHandler(SmartCube::ButtonId::Left, handleCubeTerminalClick, &state);
@@ -142,12 +150,12 @@ inline SmartCube::ControlCHannels interactiveCubeTerminal(SmartCube::Controller 
     SmartCube::Display &display = controller.display();
 
     display.setTextSize(2);
-    display.setCursor(10, 0);
+    display.setCursor(10, 12);
     display.println("SmartCube");
     display.setTextSize(1);
-    display.setCursor(42, 18);
+    display.setCursor(42, 30);
     display.println("version");
-    display.setCursor(54, 28);
+    display.setCursor(54, 40);
     display.println("2.0");
 
     CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);

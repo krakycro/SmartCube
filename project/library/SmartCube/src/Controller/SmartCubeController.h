@@ -47,10 +47,13 @@ class Controller
     Display &display();
     ButtonController &buttons();
     Buzzer &buzzer();
-    const Settings &settings() const;
+    Settings &settings();
 
     bool registerChannel(ControlCHannels ch, uint8_t id);
     ControlCHannels getChannelStatus();
+    bool beep(const BuzzerPacket *packets, uint8_t packetCount);
+    bool beep(unsigned int frequencyHz);
+    bool beep();
 
   private:
     bool beginWithSettings(const Settings &settings, bool loadFromFilesystem);
@@ -62,6 +65,10 @@ class Controller
     Display _display;
     ButtonController _buttons;
     Buzzer _buzzer;
+    BuzzerPacket _buzzerQueue[SmartCubeConfig::BuzzerQueueSize];
+    uint8_t _buzzerQueueCount   = 0;
+    uint8_t _buzzerQueueHead    = 0;
+    unsigned long _nextBuzzerAt = 0;
     Settings _settings;
     unsigned long _lastFrameAt = 0;
     bool _ready                = false;

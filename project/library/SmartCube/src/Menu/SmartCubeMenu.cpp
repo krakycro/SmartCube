@@ -8,14 +8,13 @@ namespace SmartCube
 namespace
 {
 
-constexpr uint8_t VisibleItemCount  = 4;
-constexpr uint8_t TabIndicatorSize  = 5;
-constexpr uint8_t TabIndicatorGap   = 2;
-constexpr uint8_t MenuTextMaxLength = 20;
-// constexpr uint8_t IconSpacing       = 40;
-// constexpr uint8_t IconAreaStart     = 28;
-
 } // namespace
+
+bool MenuItem::matches(MenuItemKind expectedKind, const char *expectedLabel) const
+{
+    return kind == expectedKind && label != nullptr && expectedLabel != nullptr
+           && strcmp(label, expectedLabel) == 0;
+}
 
 Menu::Menu()
     : _tabs(nullptr),
@@ -28,7 +27,7 @@ Menu::Menu()
       _showingItems(false),
       _submenuOpen(false),
       _exitRequested(false),
-      _headerVisible(true),
+      _headerVisible{true, true},
       _toastItem(nullptr),
       _toastDismissed(false),
       _choiceToastOpen(false),
@@ -50,9 +49,10 @@ void Menu::setChangeHandler(MenuItemCallback callback, void *context)
     _changeContext  = context;
 }
 
-void Menu::setHeaderVisible(bool visible)
+void Menu::setHeaderVisible(bool text, bool line)
 {
-    _headerVisible = visible;
+    _headerVisible[0] = text;
+    _headerVisible[1] = line;
 }
 
 void Menu::showItems()
@@ -168,7 +168,7 @@ void Menu::activate()
     if (!_showingItems)
     {
         _showingItems = true;
-        if (_tabs[_tabIndex].exitOnMiddle && _tabs[_tabIndex].itemCount <= VisibleItemCount)
+        if (_tabs[_tabIndex].exitOnMiddle && _tabs[_tabIndex].itemCount <= SmartCubeConfig::MenuVisibleItemCount)
         {
             _exitRequested = true;
         }
@@ -199,7 +199,22 @@ void Menu::activate()
     MenuItem &item = const_cast<MenuItem &>(selectedItem());
     if (item.kind == MenuItemKind::Choice)
     {
-        _choiceToastOpen = item.choiceCount > 0;
+        if (item.choices == nullptr || item.choiceCount == 0)
+        {
+            return;
+        }
+        if (item.choiceCount > 4)
+        {
+            item.choiceIndex = (item.choiceIndex + 1) % item.choiceCount;
+            if (_changeCallback != nullptr)
+            {
+                _changeCallback(item, _changeContext);
+            }
+        }
+        else
+        {
+            _choiceToastOpen = item.choiceCount > 0;
+        }
     }
     else if (item.kind == MenuItemKind::Confirm)
     {
@@ -227,12 +242,12 @@ void Menu::activate()
         {
             _changeCallback(item, _changeContext);
         }
-        if (item.choices == nullptr && !_tabs[_tabIndex].interactive)
+        else
         {
             _showingItems = false;
         }
     }
-    else if (!_tabs[_tabIndex].interactive)
+    else
     {
         _showingItems = false;
     }
@@ -271,13 +286,19 @@ void Menu::render(Display &display) const
     if (_submenuOpen)
     {
         prepareSubmenuToast(_submenuIndex);
-        display.showToast(_submenuToastLinePointers, _submenuToastLineCount, 0);
+        display.showToast(_submenuToastLinePointers, _submenuToastLineCount, TextAlign::Left, ToastPosition::Center, 0);
     }
     if (_choiceToastOpen)
     {
         const MenuItem &item = selectedItem();
+        if (item.choices == nullptr || item.choiceCount == 0)
+        {
+            _choiceToastOpen = false;
+            clearToast();
+            return;
+        }
         prepareChoiceToast(item.choices, item.choiceCount, item.choiceIndex);
-        display.showToast(_choiceToastLinePointers, _choiceToastLineCount, 0);
+        display.showToast(_choiceToastLinePointers, _choiceToastLineCount, TextAlign::Left, ToastPosition::Center, 0);
     }
     if (_toastItem != nullptr)
     {
@@ -289,28 +310,40 @@ void Menu::render(Display &display) const
         _toastDismissed = false;
     }
 
-    if (_headerVisible)
+    if (_headerVisible[0])
     {
-        display.drawText(6, 2, tab.name, false);
+        const char *header = tab.name != nullptr ? tab.name : selectedItem().label;
+        display.drawText(6, 1, header, false);
 
-        for (uint8_t i = 0; i < _tabCount; ++i)
+        if (!tab.iconMode)
         {
-            const int16_t indicatorX =
-                SmartCubeConfig::ScreenWidth - TabIndicatorGap - (_tabCount - i) * (TabIndicatorSize + TabIndicatorGap);
-            display.drawRect(indicatorX, 2, TabIndicatorSize, TabIndicatorSize, SSD1306_WHITE);
-            if (i == _tabIndex)
+
+            for (uint8_t i = 0; i < _tabCount; ++i)
             {
-                display.fillRect(indicatorX + 1, 3, TabIndicatorSize - 2, TabIndicatorSize - 2, SSD1306_WHITE);
+                const int16_t indicatorX =
+                    SmartCubeConfig::ScreenWidth
+                    - SmartCubeConfig::MenuTabIndicatorGap
+                    - (_tabCount - i) * (SmartCubeConfig::MenuTabIndicatorSize + SmartCubeConfig::MenuTabIndicatorGap);
+                display.drawRect(indicatorX, 2, SmartCubeConfig::MenuTabIndicatorSize,
+                                 SmartCubeConfig::MenuTabIndicatorSize, SSD1306_WHITE);
+                if (i == _tabIndex)
+                {
+                    display.fillRect(indicatorX + 1, 3, SmartCubeConfig::MenuTabIndicatorSize - 2,
+                                     SmartCubeConfig::MenuTabIndicatorSize - 2, SSD1306_WHITE);
+                }
             }
         }
-        display.drawLine(0, 12, SmartCubeConfig::ScreenWidth - 1, 12, SSD1306_WHITE);
+    }
+    if (_headerVisible[1])
+    {
+        display.drawHorizontalLine(0, 10, SmartCubeConfig::ScreenWidth, SSD1306_WHITE);
     }
 
     if (tab.iconMode)
     {
         uint8_t iconStart   = (SmartCubeConfig::ScreenWidth / tab.itemCount) / 3;
         uint8_t iconSpacing = (SmartCubeConfig::ScreenWidth / tab.itemCount);
-        display.drawLine(0, 52, SmartCubeConfig::ScreenWidth - 1, 52, SSD1306_WHITE);
+        display.drawHorizontalLine(0, 50, SmartCubeConfig::ScreenWidth, SSD1306_WHITE, HorizontalLineStyle::Dotted);
         for (uint8_t i = 0; i < tab.itemCount; ++i)
         {
             if (tab.items[i].icon != nullptr)
@@ -321,22 +354,31 @@ void Menu::render(Display &display) const
         return;
     }
 
-    bool itemToast = false;
+    bool itemChange = false;
+    bool itemToast  = false;
     {
-        const uint8_t chunkIndex   = _showingItems ? _itemIndex / VisibleItemCount : 0;
-        const uint8_t chunkStart   = chunkIndex * VisibleItemCount;
-        const uint8_t remaining    = tab.itemCount - chunkStart;
-        const uint8_t visibleCount = remaining < VisibleItemCount ? remaining : VisibleItemCount;
+        const uint8_t chunkIndex = _showingItems ? _itemIndex / SmartCubeConfig::MenuVisibleItemCount : 0;
+        const uint8_t chunkStart = chunkIndex * SmartCubeConfig::MenuVisibleItemCount;
+        const uint8_t remaining  = tab.itemCount - chunkStart;
+        const uint8_t visibleCount =
+            remaining < SmartCubeConfig::MenuVisibleItemCount ? remaining : SmartCubeConfig::MenuVisibleItemCount;
         char itemText[32];
 
         if (!_showingItems)
         {
-            display.drawRect(2, 5, 2, 2, SSD1306_WHITE);
+            display.drawRect(2, 4, 2, 2, SSD1306_WHITE);
         }
 
         for (uint8_t i = 0; i < visibleCount; ++i)
         {
             const uint8_t itemIndex = chunkStart + i;
+            if (tab.items[itemIndex].kind == MenuItemKind::Choice || tab.items[itemIndex].kind == MenuItemKind::Confirm)
+            {
+                if (itemIndex == _itemIndex)
+                {
+                    itemChange = true;
+                }
+            }
             if ((tab.items[itemIndex].kind == MenuItemKind::Display) && (tab.items[itemIndex].choices != nullptr))
             {
                 if (itemIndex == _itemIndex)
@@ -352,12 +394,13 @@ void Menu::render(Display &display) const
             display.drawText(4, 15 + i * 10, itemText, _showingItems && itemIndex == _itemIndex);
         }
 
-        const uint8_t chunkCount = (tab.itemCount + VisibleItemCount - 1) / VisibleItemCount;
+        const uint8_t chunkCount =
+            (tab.itemCount + SmartCubeConfig::MenuVisibleItemCount - 1) / SmartCubeConfig::MenuVisibleItemCount;
         if (chunkCount > 1)
         {
             uint8_t arrowX = 2;
             uint8_t arrowY = SmartCubeConfig::ScreenHeight - 7;
-            display.drawLine(arrowX + 2, arrowY, arrowX + 6, arrowY, SSD1306_WHITE);
+            display.drawHorizontalLine(arrowX + 2, arrowY, 5, SSD1306_WHITE);
             display.drawPixel(arrowX + 3, arrowY + 1, SSD1306_WHITE);
             display.drawPixel(arrowX + 4, arrowY + 1, SSD1306_WHITE);
             display.drawPixel(arrowX + 5, arrowY + 1, SSD1306_WHITE);
@@ -365,7 +408,7 @@ void Menu::render(Display &display) const
 
             arrowX += 8;
             arrowY  = SmartCubeConfig::ScreenHeight - 5;
-            display.drawLine(arrowX + 2, arrowY, arrowX + 6, arrowY, SSD1306_WHITE);
+            display.drawHorizontalLine(arrowX + 2, arrowY, 5, SSD1306_WHITE);
             display.drawPixel(arrowX + 3, arrowY - 1, SSD1306_WHITE);
             display.drawPixel(arrowX + 4, arrowY - 1, SSD1306_WHITE);
             display.drawPixel(arrowX + 5, arrowY - 1, SSD1306_WHITE);
@@ -373,10 +416,10 @@ void Menu::render(Display &display) const
         }
     }
 
-    const char *hint = _submenuOpen || _choiceToastOpen   ? "M: select"
-                       : _showingItems && tab.interactive ? "M: change"
-                       : _showingItems && !itemToast      ? "M: return"
-                                                          : "M: open";
+    const char *hint = _submenuOpen || _choiceToastOpen ? "M: select"
+                       : _showingItems && itemChange    ? "M: change"
+                       : _showingItems && !itemToast    ? "M: return"
+                                                        : "M: open";
     display.drawText(SmartCubeConfig::ScreenWidth - 4, 55, hint, false, TextAlign::Right);
 }
 
@@ -400,7 +443,7 @@ const MenuItem &Menu::selectedItem() const
     return _tabs[_tabIndex].items[_itemIndex];
 }
 
-void Menu::clearToast()
+void Menu::clearToast() const
 {
     _toastItem      = nullptr;
     _toastDismissed = true;
@@ -410,12 +453,17 @@ void Menu::showToast(Display &display, const MenuItem &item) const
 {
     // Toast text is assembled from the item choices so a MenuItem can carry
     // several related details without requiring a second display callback.
-    display.showToast(item.choices, item.choiceCount, 0UL);
+    display.showToast(item.choices, item.choiceCount, TextAlign::Left, ToastPosition::Right, 0UL);
     _toastDismissed = false;
 }
 
 void Menu::prepareChoiceToast(const char *const *choices, uint8_t choiceCount, uint8_t selectedIndex) const
 {
+    if (choices == nullptr || choiceCount == 0)
+    {
+        _choiceToastLineCount = 0;
+        return;
+    }
     _choiceToastLineCount = choiceCount < 4 ? choiceCount : 4;
     for (uint8_t i = 0; i < _choiceToastLineCount; ++i)
     {
@@ -430,13 +478,10 @@ void Menu::prepareSubmenuToast(uint8_t selectedIndex) const
     static const char *const submenuItems[] = {"Yes", "No"};
     snprintf(_submenuToastLines[0], sizeof(_submenuToastLines[0]), "Are you sure?");
     _submenuToastLinePointers[0] = _submenuToastLines[0];
-    for (uint8_t i = 0; i < 2; ++i)
-    {
-        snprintf(_submenuToastLines[i + 1], sizeof(_submenuToastLines[i + 1]), "%s%s", i == selectedIndex ? "> " : "  ",
-                 submenuItems[i]);
-        _submenuToastLinePointers[i + 1] = _submenuToastLines[i + 1];
-    }
-    _submenuToastLineCount = 3;
+    snprintf(_submenuToastLines[1], sizeof(_submenuToastLines[1]), "%s%s %s%s", selectedIndex == 0 ? "> " : "  ",
+             submenuItems[0], selectedIndex == 1 ? "> " : "  ", submenuItems[1]);
+    _submenuToastLinePointers[1] = _submenuToastLines[1];
+    _submenuToastLineCount       = 2;
 }
 
 void Menu::formatItem(const MenuItem &item, char *buffer, size_t bufferSize, bool extra) const
@@ -446,7 +491,9 @@ void Menu::formatItem(const MenuItem &item, char *buffer, size_t bufferSize, boo
     if (item.kind == MenuItemKind::Choice)
     {
         snprintf(formattedText, sizeof(formattedText), "%s: %s %s", item.label,
-                 item.choiceCount > 0 ? item.choices[item.choiceIndex % item.choiceCount] : "", addExtra);
+                 item.choices != nullptr && item.choiceCount > 0 ? item.choices[item.choiceIndex % item.choiceCount]
+                                                                 : "",
+                 addExtra);
     }
     else if (item.kind == MenuItemKind::Confirm)
     {
@@ -463,13 +510,13 @@ void Menu::formatItem(const MenuItem &item, char *buffer, size_t bufferSize, boo
     }
 
     const size_t formattedLength = strlen(formattedText);
-    if (formattedLength <= MenuTextMaxLength)
+    if (formattedLength <= SmartCubeConfig::MenuTextMaxLength)
     {
         snprintf(buffer, bufferSize, "%s", formattedText);
         return;
     }
 
-    snprintf(buffer, bufferSize, "%.*s...", static_cast<int>(MenuTextMaxLength - 3), formattedText);
+    snprintf(buffer, bufferSize, "%.*s...", static_cast<int>(SmartCubeConfig::MenuTextMaxLength - 3), formattedText);
 }
 
 } // namespace SmartCube

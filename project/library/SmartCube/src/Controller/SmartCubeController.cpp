@@ -14,11 +14,11 @@ void Controller::displayError(const char *message)
     _display.println(message);
     _display.display();
     _buzzer.beep(700);
-    delay(SmartCubeConfig::SettingsSaveStatusDurationMs);
+    delay(SmartCubeConfig::BeginFailureBeepDurationMs);
     _buzzer.beep(700);
-    delay(SmartCubeConfig::SettingsSaveStatusDurationMs);
+    delay(SmartCubeConfig::BeginFailureBeepDurationMs);
     _buzzer.beep(700);
-    delay(SmartCubeConfig::SettingsSaveStatusDurationMs);
+    delay(SmartCubeConfig::BeginFailureBeepDurationMs);
 }
 
 void Controller::end(const char *message)
@@ -79,7 +79,9 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
     {
         for (uint8_t beep = 0; beep < SmartCubeConfig::BeginFailureBeepCount; ++beep)
         {
-            delay(_settings.beepDurationMs + SmartCubeConfig::BeginFailureBeepPauseMs);
+            _buzzer.beep(SmartCubeConfig::BeginFailureBeepFrequencyHz, SmartCubeConfig::BeginFailureBeepDurationMs);
+            delay(SmartCubeConfig::BeginFailureBeepDurationMs);
+            delay(SmartCubeConfig::BeginFailureBeepPauseMs);
         }
 
         return false;
@@ -99,7 +101,8 @@ bool Controller::beginWithSettings(const Settings &settings, bool loadFromFilesy
     PersistentDataStore persistentDataStore;
     if (persistentDataStore.load(persistentData))
     {
-        _settings.beepMuted = persistentData.beepMuted;
+        _settings.perBeepMuted       = persistentData.beepMuted;
+        _settings.perDisplayContrast = persistentData.brightness;
     }
 
     _display.setRuntimeConfiguration(_settings);
@@ -163,6 +166,14 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
         }
         _buttons.update();
         const unsigned long now = millis();
+        if (_buzzerQueueCount > 0 && now >= _nextBuzzerAt)
+        {
+            const BuzzerPacket &packet = _buzzerQueue[_buzzerQueueHead];
+            _buzzer.beep(packet.frequencyHz);
+            _buzzerQueueHead = (_buzzerQueueHead + 1) % SmartCubeConfig::BuzzerQueueSize;
+            --_buzzerQueueCount;
+            _nextBuzzerAt = now + SmartCubeConfig::BuzzerPacketDurationMs;
+        }
         if (now - _lastFrameAt >= _settings.displayRefreshIntervalMs())
         {
             _display.clearDisplay();
@@ -183,6 +194,35 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
     return true;
 }
 
+bool Controller::beep(const BuzzerPacket *packets, uint8_t packetCount)
+{
+    if (packets == nullptr || packetCount == 0
+        || _buzzerQueueCount >= SmartCubeConfig::BuzzerQueueThreshold
+        || packetCount > SmartCubeConfig::BuzzerQueueSize - _buzzerQueueCount)
+    {
+        return false;
+    }
+
+    for (uint8_t i = 0; i < packetCount; ++i)
+    {
+        const uint8_t tail = (_buzzerQueueHead + _buzzerQueueCount) % SmartCubeConfig::BuzzerQueueSize;
+        _buzzerQueue[tail] = packets[i];
+        ++_buzzerQueueCount;
+    }
+    return true;
+}
+
+bool Controller::beep(unsigned int frequencyHz)
+{
+    BuzzerPacket packet{frequencyHz};
+    return this->beep(&packet, 1);
+}
+
+bool Controller::beep()
+{
+    return this->beep(_buzzer.defaultFrequencyHz());
+}
+
 Display &Controller::display()
 {
     return _display;
@@ -198,7 +238,7 @@ Buzzer &Controller::buzzer()
     return _buzzer;
 }
 
-const Settings &Controller::settings() const
+Settings &Controller::settings()
 {
     return _settings;
 }

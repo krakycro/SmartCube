@@ -6,7 +6,7 @@
 namespace SmartCubeConfig
 {
 // General INI configuration
-static constexpr uint8_t OledContrast              = 32;
+static constexpr uint8_t OledContrast              = 50;
 static constexpr uint8_t OledColor                 = 1;
 static constexpr uint8_t DisplayRefreshFrequencyHz = 60;
 static constexpr uint32_t TestVariable             = 10;
@@ -23,6 +23,12 @@ static constexpr GFXfont *TextFont      = nullptr;
 static constexpr uint8_t TextSize       = 1;
 static constexpr uint8_t TextBoxWidth   = 12;
 static constexpr uint8_t TextBoxHeight  = 10;
+// Menu configuration
+static constexpr uint8_t MenuVisibleItemCount = 4;
+static constexpr uint8_t MenuTabIndicatorSize = 5;
+static constexpr uint8_t MenuTabIndicatorGap  = 2;
+static constexpr uint8_t MenuTextMaxLength    = 20;
+static constexpr uint8_t MenuLineSpacing      = 5;
 // Toast configuration
 static constexpr uint8_t ToastColor                   = TextColor;
 static constexpr uint8_t ToastBgColor                 = TextBgColor;
@@ -44,11 +50,16 @@ static constexpr unsigned long SettingsLogMessageDurationMs = 250;
 static constexpr unsigned long SettingsSaveStatusDurationMs = 100;
 static constexpr unsigned long SettingsScreenDurationMs     = 1000;
 static constexpr unsigned long SerialSettingsUploadBaudRate = 115200;
+static constexpr uint8_t BuzzerQueueSize                    = 64;
+static constexpr uint8_t BuzzerQueueThreshold               = 5;
+static constexpr unsigned long BuzzerPacketDurationMs       = 50;
 // WiFi configuration
 static constexpr size_t SerialSettingsUploadMaxBytes         = 240;
 static constexpr unsigned long SerialSettingsUploadTimeoutMs = 10000;
 static constexpr uint8_t BeginFailureBeepCount               = 3;
 static constexpr unsigned long BeginFailureBeepPauseMs       = 200;
+static constexpr unsigned int BeginFailureBeepFrequencyHz    = 700;
+static constexpr unsigned long BeginFailureBeepDurationMs    = 150;
 // Button configuration
 static constexpr uint8_t ButtonLeftPin             = D6;
 static constexpr uint8_t ButtonMiddlePin           = D7;
@@ -56,8 +67,8 @@ static constexpr uint8_t ButtonRightPin            = D8;
 static constexpr uint8_t ButtonPressedLevel        = HIGH;
 static constexpr int ButtonInputMode               = INPUT;
 static constexpr unsigned long ButtonDebounceMs    = 20;
-static constexpr unsigned long ButtonHoldHandlerMs = 500;
-static constexpr unsigned long ButtonLongClickMs   = 1000;
+static constexpr unsigned long ButtonHoldHandlerMs = 200;
+static constexpr unsigned long ButtonLongClickMs   = 400;
 // Buzzer configuration
 static constexpr char BuzzerName[] = "buzzer";
 namespace Buzzer

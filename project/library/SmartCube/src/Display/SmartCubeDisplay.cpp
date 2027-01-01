@@ -12,7 +12,7 @@ Display::Display()
                        SmartCubeConfig::OledResetPin),
       _lastRefreshAt(0),
       _refreshIntervalMs(1000UL / SmartCubeConfig::DisplayRefreshFrequencyHz),
-    _configuredContrast(0),
+      _configuredContrast(0),
       _toastStartedAt(0),
       _toastDurationMs(0),
       _toastTextX(0),
@@ -25,6 +25,8 @@ Display::Display()
       _toastLineOffsetsY{},
       _toastLineWidths{},
       _toastLineHeights{},
+      _toastAlign(TextAlign::Center),
+      _toastPosition(ToastPosition::Center),
       _ready(false),
       _refreshed(false),
       _toastActive(false)
@@ -33,10 +35,10 @@ Display::Display()
 
 bool Display::begin(const Settings &settings)
 {
-    _ready             = false;
-    _refreshIntervalMs = settings.displayRefreshIntervalMs();
-    _configuredContrast = settings.displayContrast;
-    _toastActive       = false;
+    _ready              = false;
+    _refreshIntervalMs  = settings.displayRefreshIntervalMs();
+    _configuredContrast = settings.perDisplayContrast;
+    _toastActive        = false;
     Wire.begin();
     Wire.setClock(SmartCubeConfig::I2cClockHz);
 
@@ -64,7 +66,7 @@ bool Display::begin(const Settings &settings)
 
     setRotation(SmartCubeConfig::OledRotation);
     ssd1306_command(SSD1306_SETCONTRAST);
-    ssd1306_command(settings.displayContrast);
+    ssd1306_command(_configuredContrast);
     setTextSize(1);
     setTextColor(SSD1306_WHITE);
     // setTextColor(settings.displayColor);
@@ -78,32 +80,23 @@ bool Display::begin(const Settings &settings)
 
 void Display::setRuntimeConfiguration(const Settings &settings)
 {
-    _refreshIntervalMs = 1000UL / settings.displayRefreshFrequencyHz;
-    _configuredContrast = settings.displayContrast;
+    _refreshIntervalMs  = 1000UL / settings.displayRefreshFrequencyHz;
+    _configuredContrast = settings.perDisplayContrast;
     if (_ready)
     {
         ssd1306_command(SSD1306_SETCONTRAST);
-        ssd1306_command(settings.displayContrast);
+        ssd1306_command(_configuredContrast);
         setTextColor(SSD1306_WHITE);
         // setTextColor(settings.displayColor);
     }
 }
 
-void Display::dimLights()
+void Display::setContrast(uint8_t contrast)
 {
     if (_ready)
     {
         ssd1306_command(SSD1306_SETCONTRAST);
-        ssd1306_command(0);
-    }
-}
-
-void Display::restoreLights()
-{
-    if (_ready)
-    {
-        ssd1306_command(SSD1306_SETCONTRAST);
-        ssd1306_command(_configuredContrast);
+        ssd1306_command(contrast);
     }
 }
 
@@ -151,22 +144,23 @@ bool Display::showToast(const char *text, unsigned long durationMs)
     }
 
     std::memcpy(_toastText, text, textLength + 1);
-    _toastLineCount = 1;
+    _toastLineCount       = 1;
     _toastLineOffsetsX[0] = textOffsetX;
     _toastLineOffsetsY[0] = textOffsetY;
-    _toastLineWidths[0] = textWidth;
-    _toastLineHeights[0] = textHeight;
-    _toastTextX      = textOffsetX;
-    _toastTextY      = textOffsetY;
-    _toastTextWidth  = textWidth;
-    _toastTextHeight = textHeight;
-    _toastStartedAt  = millis();
-    _toastDurationMs = durationMs;
-    _toastActive     = true;
+    _toastLineWidths[0]   = textWidth;
+    _toastLineHeights[0]  = textHeight;
+    _toastTextX           = textOffsetX;
+    _toastTextY           = textOffsetY;
+    _toastTextWidth       = textWidth;
+    _toastTextHeight      = textHeight;
+    _toastStartedAt       = millis();
+    _toastDurationMs      = durationMs;
+    _toastActive          = true;
     return true;
 }
 
-bool Display::showToast(const char *const *lines, uint8_t lineCount, unsigned long durationMs)
+bool Display::showToast(const char *const *lines, uint8_t lineCount, TextAlign align, ToastPosition position,
+                        unsigned long durationMs)
 {
     if (lines == nullptr || lineCount == 0 || lineCount > 4)
     {
@@ -215,14 +209,16 @@ bool Display::showToast(const char *const *lines, uint8_t lineCount, unsigned lo
     setFont(SmartCubeConfig::ToastFont);
     setTextSize(SmartCubeConfig::ToastSize);
 
-    _toastLineCount = lineCount;
-    _toastTextWidth = 0;
+    _toastLineCount  = lineCount;
+    _toastAlign      = align;
+    _toastPosition   = position;
+    _toastTextWidth  = 0;
     _toastTextHeight = 0;
     for (uint8_t i = 0; i < lineCount; ++i)
     {
         int16_t offsetX = 0;
         int16_t offsetY = 0;
-        uint16_t width = 0;
+        uint16_t width  = 0;
         uint16_t height = 0;
         getTextBounds(lines[i], 0, 0, &offsetX, &offsetY, &width, &height);
         if (width == 0 || height == 0)
@@ -233,12 +229,12 @@ bool Display::showToast(const char *const *lines, uint8_t lineCount, unsigned lo
             setCursor(previousCursorX, previousCursorY);
             return false;
         }
-        _toastLineOffsetsX[i] = offsetX;
-        _toastLineOffsetsY[i] = offsetY;
-        _toastLineWidths[i] = width;
-        _toastLineHeights[i] = height;
-        _toastTextWidth = std::max(_toastTextWidth, width);
-        _toastTextHeight += height;
+        _toastLineOffsetsX[i]  = offsetX;
+        _toastLineOffsetsY[i]  = offsetY;
+        _toastLineWidths[i]    = width;
+        _toastLineHeights[i]   = height;
+        _toastTextWidth        = std::max(_toastTextWidth, width);
+        _toastTextHeight      += height;
     }
 
     setFont(previousFont);
@@ -269,6 +265,25 @@ void Display::clearToast()
     _toastText[0] = '\0';
 }
 
+void Display::drawHorizontalLine(int16_t x, int16_t y, int16_t width, uint16_t color, HorizontalLineStyle style)
+{
+    if (width <= 0)
+    {
+        return;
+    }
+
+    if (style == HorizontalLineStyle::Solid)
+    {
+        drawFastHLine(x, y, width, color);
+        return;
+    }
+
+    for (int16_t offset = 0; offset < width; offset += SmartCubeConfig::MenuLineSpacing)
+    {
+        drawPixel(x + offset, y, color);
+    }
+}
+
 void Display::refreshNow()
 {
     if (_ready)
@@ -286,6 +301,7 @@ void Display::update(const Settings &settings)
 
     const unsigned long now = millis();
     drawToast(settings, now);
+    setContrast(settings.perDisplayContrast);
     if (!_refreshed || now - _lastRefreshAt >= _refreshIntervalMs)
     {
         refresh(now);
@@ -306,8 +322,12 @@ void Display::drawToast(const Settings &settings, unsigned long now)
 
     const int16_t boxWidth  = _toastTextWidth + 2 * SmartCubeConfig::ToastHorizontalPadding;
     const int16_t boxHeight = _toastTextHeight + 2 * SmartCubeConfig::ToastVerticalPadding;
-    const int16_t boxX      = (SmartCubeConfig::ScreenWidth - boxWidth) / 2;
-    int16_t boxY            = (SmartCubeConfig::ScreenHeight - boxHeight) / 2 - SmartCubeConfig::ToastVerticalOffset;
+    int16_t boxX            = (SmartCubeConfig::ScreenWidth - boxWidth) / 2;
+    if (_toastPosition == ToastPosition::Right)
+    {
+        boxX = SmartCubeConfig::ScreenWidth - boxWidth - SmartCubeConfig::ToastScreenMargin;
+    }
+    int16_t boxY = (SmartCubeConfig::ScreenHeight - boxHeight) / 2 - SmartCubeConfig::ToastVerticalOffset;
     if (boxY < SmartCubeConfig::ToastScreenMargin)
     {
         boxY = SmartCubeConfig::ToastScreenMargin;
@@ -329,7 +349,7 @@ void Display::drawToast(const Settings &settings, unsigned long now)
     setFont(SmartCubeConfig::ToastFont);
     setTextSize(SmartCubeConfig::ToastSize);
     setTextColor((settings.toastColorInverted ? SmartCubeConfig::ToastBgColor : SmartCubeConfig::ToastColor));
-    int16_t lineTop = boxY + (boxHeight - _toastTextHeight) / 2;
+    int16_t lineTop  = boxY + (boxHeight - _toastTextHeight) / 2;
     size_t lineStart = 0;
     for (uint8_t i = 0; i < _toastLineCount; ++i)
     {
@@ -339,13 +359,17 @@ void Display::drawToast(const Settings &settings, unsigned long now)
             ++lineEnd;
         }
         const char savedCharacter = _toastText[lineEnd];
-        _toastText[lineEnd] = '\0';
-        setCursor(boxX + (boxWidth - _toastLineWidths[i]) / 2 - _toastLineOffsetsX[i],
-                  lineTop - _toastLineOffsetsY[i]);
+        _toastText[lineEnd]       = '\0';
+        int16_t lineX             = boxX + (boxWidth - _toastLineWidths[i]) / 2;
+        if (_toastAlign == TextAlign::Left)
+        {
+            lineX = boxX + SmartCubeConfig::ToastHorizontalPadding;
+        }
+        setCursor(lineX - _toastLineOffsetsX[i], lineTop - _toastLineOffsetsY[i]);
         print(_toastText + lineStart);
-        _toastText[lineEnd] = savedCharacter;
-        lineTop += _toastLineHeights[i];
-        lineStart = lineEnd + 1;
+        _toastText[lineEnd]  = savedCharacter;
+        lineTop             += _toastLineHeights[i];
+        lineStart            = lineEnd + 1;
     }
 
     setFont(previousFont);

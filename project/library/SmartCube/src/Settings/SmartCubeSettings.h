@@ -19,17 +19,16 @@ struct Settings
     bool writeIni(Print &output) const;
 
     // static const Settings DefaultSettings;
-
     uint8_t displayRefreshFrequencyHz;
-    uint8_t displayContrast;
     uint8_t displayColor;
     uint8_t toastColorInverted;
-
     unsigned int beepFrequencyHz;
     unsigned long beepDurationMs;
-    bool beepMuted;
-
     uint32_t testVariable;
+
+    // Persistent settings
+    bool perBeepMuted;
+    uint8_t perDisplayContrast;
 };
 
 } // namespace SmartCube
