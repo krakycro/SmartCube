@@ -11,6 +11,7 @@ namespace SmartCube
 struct BuzzerPacket
 {
     unsigned int frequencyHz;
+    unsigned long durationMs;
 };
 
 class Buzzer
@@ -22,6 +23,7 @@ class Buzzer
     void setDefaultBeep(const Settings &settings);
     void setMuted(bool muted);
     unsigned int defaultFrequencyHz() const;
+    unsigned long defaultDurationMs() const;
     void beep();
     void beep(unsigned int frequencyHz);
     void beep(unsigned int frequencyHz, unsigned long durationMs);

@@ -53,6 +53,7 @@ static constexpr unsigned long SerialSettingsUploadBaudRate = 115200;
 static constexpr uint8_t BuzzerQueueSize                    = 64;
 static constexpr uint8_t BuzzerQueueThreshold               = 5;
 static constexpr unsigned long BuzzerPacketDurationMs       = 50;
+static constexpr unsigned long BuzzerPacketOverlapMs        = 30;
 // WiFi configuration
 static constexpr size_t SerialSettingsUploadMaxBytes         = 240;
 static constexpr unsigned long SerialSettingsUploadTimeoutMs = 10000;

@@ -128,8 +128,10 @@ inline bool initCubeTerminal(SmartCube::Controller &controller, void *context)
     CubeTerminalState &state = *static_cast<CubeTerminalState *>(context);
     state.controller         = &controller;
 
-    const SmartCube::BuzzerPacket loadingSound[] = {{900},  {900},  {900},  {1100}, {1300}, {1500}, {1700}, {1900},
-                                                    {1700}, {1500}, {1300}, {1100}, {900},  {900},  {900}};
+    const SmartCube::BuzzerPacket loadingSound[] = {
+        {900, 150}, {1100, 50}, {1300, 50}, {1500, 50}, {1700, 50}, {1900, 50},
+        {1700, 50}, {1500, 50}, {1300, 50}, {1100, 50}, {900, 100}, {900, 50},
+    };
     controller.beep(loadingSound, sizeof(loadingSound) / sizeof(loadingSound[0]));
 
     SmartCube::ButtonController &buttons = controller.buttons();

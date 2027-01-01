@@ -33,6 +33,11 @@ unsigned int Buzzer::defaultFrequencyHz() const
     return _defaultFrequencyHz;
 }
 
+unsigned long Buzzer::defaultDurationMs() const
+{
+    return _defaultDurationMs;
+}
+
 void Buzzer::beep()
 {
     if (!_isMuted)

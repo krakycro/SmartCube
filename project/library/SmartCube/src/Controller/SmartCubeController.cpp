@@ -169,7 +169,8 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
         if (_buzzerQueueCount > 0 && now >= _nextBuzzerAt)
         {
             const BuzzerPacket &packet = _buzzerQueue[_buzzerQueueHead];
-            _buzzer.beep(packet.frequencyHz);
+            _buzzer.beep(packet.frequencyHz,
+                         SmartCubeConfig::BuzzerPacketDurationMs + SmartCubeConfig::BuzzerPacketOverlapMs);
             _buzzerQueueHead = (_buzzerQueueHead + 1) % SmartCubeConfig::BuzzerQueueSize;
             --_buzzerQueueCount;
             _nextBuzzerAt = now + SmartCubeConfig::BuzzerPacketDurationMs;
@@ -196,25 +197,48 @@ bool Controller::run(ConfigRenderer configFrame, InitRenderer initFrame, FrameRe
 
 bool Controller::beep(const BuzzerPacket *packets, uint8_t packetCount)
 {
-    if (packets == nullptr || packetCount == 0
-        || _buzzerQueueCount >= SmartCubeConfig::BuzzerQueueThreshold
-        || packetCount > SmartCubeConfig::BuzzerQueueSize - _buzzerQueueCount)
+    if (packets == nullptr || packetCount == 0 || _buzzerQueueCount >= SmartCubeConfig::BuzzerQueueThreshold)
+    {
+        return false;
+    }
+
+    uint16_t expandedPacketCount = 0;
+    for (uint8_t i = 0; i < packetCount; ++i)
+    {
+        if (packets[i].durationMs == 0)
+        {
+            continue;
+        }
+        expandedPacketCount +=
+            static_cast<uint16_t>((packets[i].durationMs + SmartCubeConfig::BuzzerPacketDurationMs - 1)
+                                  / SmartCubeConfig::BuzzerPacketDurationMs);
+    }
+
+    if (expandedPacketCount == 0 || expandedPacketCount > SmartCubeConfig::BuzzerQueueSize - _buzzerQueueCount)
     {
         return false;
     }
 
     for (uint8_t i = 0; i < packetCount; ++i)
     {
-        const uint8_t tail = (_buzzerQueueHead + _buzzerQueueCount) % SmartCubeConfig::BuzzerQueueSize;
-        _buzzerQueue[tail] = packets[i];
-        ++_buzzerQueueCount;
+        unsigned long remainingMs = packets[i].durationMs;
+        while (remainingMs > 0)
+        {
+            const unsigned long chunkDurationMs = remainingMs > SmartCubeConfig::BuzzerPacketDurationMs
+                                                      ? SmartCubeConfig::BuzzerPacketDurationMs
+                                                      : remainingMs;
+            const uint8_t tail = (_buzzerQueueHead + _buzzerQueueCount) % SmartCubeConfig::BuzzerQueueSize;
+            _buzzerQueue[tail] = {packets[i].frequencyHz, chunkDurationMs};
+            ++_buzzerQueueCount;
+            remainingMs -= chunkDurationMs;
+        }
     }
     return true;
 }
 
 bool Controller::beep(unsigned int frequencyHz)
 {
-    BuzzerPacket packet{frequencyHz};
+    BuzzerPacket packet{frequencyHz, _buzzer.defaultDurationMs()};
     return this->beep(&packet, 1);
 }
 
