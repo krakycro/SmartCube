@@ -12,6 +12,7 @@ Display::Display()
                        SmartCubeConfig::OledResetPin),
       _lastRefreshAt(0),
       _refreshIntervalMs(1000UL / SmartCubeConfig::DisplayRefreshFrequencyHz),
+    _configuredContrast(0),
       _toastStartedAt(0),
       _toastDurationMs(0),
       _toastTextX(0),
@@ -19,6 +20,11 @@ Display::Display()
       _toastTextWidth(0),
       _toastTextHeight(0),
       _toastText{},
+      _toastLineCount(0),
+      _toastLineOffsetsX{},
+      _toastLineOffsetsY{},
+      _toastLineWidths{},
+      _toastLineHeights{},
       _ready(false),
       _refreshed(false),
       _toastActive(false)
@@ -29,6 +35,7 @@ bool Display::begin(const Settings &settings)
 {
     _ready             = false;
     _refreshIntervalMs = settings.displayRefreshIntervalMs();
+    _configuredContrast = settings.displayContrast;
     _toastActive       = false;
     Wire.begin();
     Wire.setClock(SmartCubeConfig::I2cClockHz);
@@ -72,6 +79,7 @@ bool Display::begin(const Settings &settings)
 void Display::setRuntimeConfiguration(const Settings &settings)
 {
     _refreshIntervalMs = 1000UL / settings.displayRefreshFrequencyHz;
+    _configuredContrast = settings.displayContrast;
     if (_ready)
     {
         ssd1306_command(SSD1306_SETCONTRAST);
@@ -81,9 +89,27 @@ void Display::setRuntimeConfiguration(const Settings &settings)
     }
 }
 
+void Display::dimLights()
+{
+    if (_ready)
+    {
+        ssd1306_command(SSD1306_SETCONTRAST);
+        ssd1306_command(0);
+    }
+}
+
+void Display::restoreLights()
+{
+    if (_ready)
+    {
+        ssd1306_command(SSD1306_SETCONTRAST);
+        ssd1306_command(_configuredContrast);
+    }
+}
+
 bool Display::showToast(const char *text, unsigned long durationMs)
 {
-    if (!_ready || text == nullptr || text[0] == '\0' || durationMs == 0)
+    if (!_ready || text == nullptr || text[0] == '\0')
     {
         return false;
     }
@@ -125,10 +151,112 @@ bool Display::showToast(const char *text, unsigned long durationMs)
     }
 
     std::memcpy(_toastText, text, textLength + 1);
+    _toastLineCount = 1;
+    _toastLineOffsetsX[0] = textOffsetX;
+    _toastLineOffsetsY[0] = textOffsetY;
+    _toastLineWidths[0] = textWidth;
+    _toastLineHeights[0] = textHeight;
     _toastTextX      = textOffsetX;
     _toastTextY      = textOffsetY;
     _toastTextWidth  = textWidth;
     _toastTextHeight = textHeight;
+    _toastStartedAt  = millis();
+    _toastDurationMs = durationMs;
+    _toastActive     = true;
+    return true;
+}
+
+bool Display::showToast(const char *const *lines, uint8_t lineCount, unsigned long durationMs)
+{
+    if (lines == nullptr || lineCount == 0 || lineCount > 4)
+    {
+        return false;
+    }
+
+    size_t joinedLength = 0;
+    for (uint8_t i = 0; i < lineCount; ++i)
+    {
+        if (lines[i] == nullptr || lines[i][0] == '\0')
+        {
+            return false;
+        }
+        joinedLength += std::strlen(lines[i]);
+        if (i > 0)
+        {
+            ++joinedLength;
+        }
+    }
+    if (joinedLength >= sizeof(_toastText))
+    {
+        return false;
+    }
+
+    char *destination = _toastText;
+    for (uint8_t i = 0; i < lineCount; ++i)
+    {
+        if (i > 0)
+        {
+            *destination++ = '\n';
+        }
+        const size_t lineLength = std::strlen(lines[i]);
+        std::memcpy(destination, lines[i], lineLength);
+        destination += lineLength;
+    }
+    *destination = '\0';
+
+    GFXfont *const previousFont        = getFont();
+    const uint8_t previousTextSizeX    = getTextSizeX();
+    const uint8_t previousTextSizeY    = getTextSizeY();
+    const uint16_t previousTextColor   = getTextColor();
+    const uint16_t previousTextBgColor = getTextBgColor();
+    const int16_t previousCursorX      = getCursorX();
+    const int16_t previousCursorY      = getCursorY();
+
+    setFont(SmartCubeConfig::ToastFont);
+    setTextSize(SmartCubeConfig::ToastSize);
+
+    _toastLineCount = lineCount;
+    _toastTextWidth = 0;
+    _toastTextHeight = 0;
+    for (uint8_t i = 0; i < lineCount; ++i)
+    {
+        int16_t offsetX = 0;
+        int16_t offsetY = 0;
+        uint16_t width = 0;
+        uint16_t height = 0;
+        getTextBounds(lines[i], 0, 0, &offsetX, &offsetY, &width, &height);
+        if (width == 0 || height == 0)
+        {
+            setFont(previousFont);
+            setTextSize(previousTextSizeX, previousTextSizeY);
+            setTextColor(previousTextColor, previousTextBgColor);
+            setCursor(previousCursorX, previousCursorY);
+            return false;
+        }
+        _toastLineOffsetsX[i] = offsetX;
+        _toastLineOffsetsY[i] = offsetY;
+        _toastLineWidths[i] = width;
+        _toastLineHeights[i] = height;
+        _toastTextWidth = std::max(_toastTextWidth, width);
+        _toastTextHeight += height;
+    }
+
+    setFont(previousFont);
+    setTextSize(previousTextSizeX, previousTextSizeY);
+    setTextColor(previousTextColor, previousTextBgColor);
+    setCursor(previousCursorX, previousCursorY);
+
+    const int16_t maxTextWidth  = SmartCubeConfig::ScreenWidth
+                                  - 2 * (SmartCubeConfig::ToastHorizontalPadding + SmartCubeConfig::ToastScreenMargin);
+    const int16_t maxTextHeight = SmartCubeConfig::ScreenHeight
+                                  - 2 * (SmartCubeConfig::ToastVerticalPadding + SmartCubeConfig::ToastScreenMargin);
+    if (_toastTextWidth > maxTextWidth || _toastTextHeight > maxTextHeight)
+    {
+        return false;
+    }
+
+    _toastTextX      = _toastLineOffsetsX[0];
+    _toastTextY      = _toastLineOffsetsY[0];
     _toastStartedAt  = millis();
     _toastDurationMs = durationMs;
     _toastActive     = true;
@@ -170,7 +298,7 @@ void Display::drawToast(const Settings &settings, unsigned long now)
     {
         return;
     }
-    if (now - _toastStartedAt >= _toastDurationMs)
+    if (_toastDurationMs != 0 && now - _toastStartedAt >= _toastDurationMs)
     {
         _toastActive = false;
         return;
@@ -201,9 +329,24 @@ void Display::drawToast(const Settings &settings, unsigned long now)
     setFont(SmartCubeConfig::ToastFont);
     setTextSize(SmartCubeConfig::ToastSize);
     setTextColor((settings.toastColorInverted ? SmartCubeConfig::ToastBgColor : SmartCubeConfig::ToastColor));
-    setCursor(boxX + (boxWidth - _toastTextWidth) / 2 - _toastTextX,
-              boxY + (boxHeight - _toastTextHeight) / 2 - _toastTextY);
-    print(_toastText);
+    int16_t lineTop = boxY + (boxHeight - _toastTextHeight) / 2;
+    size_t lineStart = 0;
+    for (uint8_t i = 0; i < _toastLineCount; ++i)
+    {
+        size_t lineEnd = lineStart;
+        while (_toastText[lineEnd] != '\0' && _toastText[lineEnd] != '\n')
+        {
+            ++lineEnd;
+        }
+        const char savedCharacter = _toastText[lineEnd];
+        _toastText[lineEnd] = '\0';
+        setCursor(boxX + (boxWidth - _toastLineWidths[i]) / 2 - _toastLineOffsetsX[i],
+                  lineTop - _toastLineOffsetsY[i]);
+        print(_toastText + lineStart);
+        _toastText[lineEnd] = savedCharacter;
+        lineTop += _toastLineHeights[i];
+        lineStart = lineEnd + 1;
+    }
 
     setFont(previousFont);
     setTextSize(previousTextSizeX, previousTextSizeY);
@@ -273,25 +416,28 @@ bool Display::drawText(uint8_t x, uint8_t y, const char *text, bool inverted, Te
     return true;
 }
 
-bool Display::drawIcon(uint8_t x, uint8_t y, const bool (&pixels)[10][10], bool inverted)
+bool Display::drawIcon(uint8_t x, uint8_t y,
+                       const bool (&pixels)[SmartCubeConfig::TextBoxHeight][SmartCubeConfig::TextBoxWidth],
+                       bool inverted)
 {
     if (!_ready)
     {
         return false;
     }
 
-    const int16_t iconRight  = static_cast<int16_t>(x) + 9;
-    const int16_t iconBottom = static_cast<int16_t>(y) + 9;
+    const int16_t iconRight  = static_cast<int16_t>(x) + SmartCubeConfig::TextBoxWidth - 1;
+    const int16_t iconBottom = static_cast<int16_t>(y) + SmartCubeConfig::TextBoxHeight - 1;
     if (iconRight >= SmartCubeConfig::ScreenWidth || iconBottom >= SmartCubeConfig::ScreenHeight)
     {
         return false;
     }
 
-    for (uint8_t row = 0; row < 10; ++row)
+    for (uint8_t row = 0; row < SmartCubeConfig::TextBoxHeight; ++row)
     {
-        for (uint8_t column = 0; column < 10; ++column)
+        for (uint8_t column = 0; column < SmartCubeConfig::TextBoxWidth; ++column)
         {
-            const bool corner  = (row == 0 || row == 9) && (column == 0 || column == 9);
+            const bool corner  = (row == 0 || row == SmartCubeConfig::TextBoxHeight - 1)
+                                 && (column == 0 || column == SmartCubeConfig::TextBoxWidth - 1);
             const bool pixelOn = corner && inverted ? false : pixels[row][column] ^ inverted;
             if (pixelOn)
             {

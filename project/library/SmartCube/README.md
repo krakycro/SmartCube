@@ -92,9 +92,14 @@ Call `cube.display().showToast("Saved")` to show a centered toast over the
 renderer output. Toasts use a rounded, filled rectangle, appear slightly above
 the screen center, and remain visible for 2000 ms by default. Pass a duration
 in milliseconds to override it, for example `showToast("Saved", 1000)`.
+Pass a duration of zero to keep a toast visible until `clearToast()` is called.
+Pass a `const char *const[]` and line count to `showToast` when multiple
+independently aligned lines are needed.
+The menu prepares active-choice marker text (for example `> Option`) before
+passing the lines to the display.
 The toast is drawn after each rendered frame while active. `showToast` returns
-`false` if the display is not ready, the text is empty or does not fit, or the
-duration is zero. The default duration, horizontal and vertical padding,
+`false` if the display is not ready, the text is empty or does not fit. The
+default duration, horizontal and vertical padding,
 vertical offset, and screen margin can be adjusted in `SmartCubeConfig.h`.
 Call `cube.display().clearToast()` to dismiss it; the next rendered frame
 replaces the overlay with the underlying content.

@@ -4,13 +4,15 @@
 
 #include "../Display/SmartCubeDisplay.h"
 
+#define SIZEOF(LIST) (sizeof(LIST) / sizeof(LIST[0]))
+
 namespace SmartCube
 {
 
 enum class MenuItemKind : uint8_t
 {
     Display,
-    Submenu,
+    Confirm,
     Choice,
     Back
 };
@@ -23,7 +25,7 @@ struct MenuItem
     const char *const *choices;
     uint8_t choiceCount;
     uint8_t choiceIndex;
-    const bool (*icon)[10][10];
+    const bool (*icon)[SmartCubeConfig::TextBoxHeight][SmartCubeConfig::TextBoxWidth];
 };
 
 using MenuItemCallback = void (*)(const MenuItem &item, void *context);
@@ -56,7 +58,7 @@ class Menu
     void previousSubmenuItem();
     void nextSubmenuItem();
     void activate();
-    void back();
+    void back(bool exit = false);
 
     void render(Display &display) const;
 
@@ -66,7 +68,11 @@ class Menu
 
   private:
     const MenuItem &selectedItem() const;
-    void formatItem(const MenuItem &item, char *buffer, size_t bufferSize) const;
+    void formatItem(const MenuItem &item, char *buffer, size_t bufferSize, bool extra = false) const;
+    void clearToast();
+    void showToast(Display &display, const MenuItem &item) const;
+    void prepareChoiceToast(const char *const *choices, uint8_t choiceCount, uint8_t selectedIndex) const;
+    void prepareSubmenuToast(uint8_t selectedIndex) const;
 
     const MenuTab *_tabs;
     uint8_t _tabCount;
@@ -79,6 +85,15 @@ class Menu
     bool _submenuOpen;
     bool _exitRequested;
     bool _headerVisible;
+    const MenuItem *_toastItem;
+    mutable bool _toastDismissed;
+    bool _choiceToastOpen;
+    mutable char _choiceToastLines[4][24];
+    mutable const char *_choiceToastLinePointers[4];
+    mutable uint8_t _choiceToastLineCount;
+    mutable char _submenuToastLines[3][24];
+    mutable const char *_submenuToastLinePointers[3];
+    mutable uint8_t _submenuToastLineCount;
 };
 
 } // namespace SmartCube

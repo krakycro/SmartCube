@@ -6,11 +6,15 @@ namespace CubeMenu
 
 static const char *const BooleanChoices[] = {"Off", "On"};
 
+static const char *const ExtraInfo[] = {"Pre: 1.0", "Curr: 2.0"};
+
+static const char *const MultipleChoices[] = {"1", "2", "3", "4"};
+
 static SmartCube::MenuItem InfoItems[] = {
-    {"Firmware", "2.0", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
-    {"Battery", "4.12 V", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Firmware", "2.0", SmartCube::MenuItemKind::Display, ExtraInfo, SIZEOF(ExtraInfo), 0, nullptr},
+    {"Battery", "4.12 V", SmartCube::MenuItemKind::Choice, MultipleChoices, SIZEOF(MultipleChoices), 0, nullptr},
     {"Charge", "100%", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
-    {"Display", "128 x 64", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
+    {"Display", "128 x 64", SmartCube::MenuItemKind::Display, ExtraInfo, SIZEOF(ExtraInfo), 0, nullptr},
     {"I2C", "400 kHz", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
     {"Frmwrk", "Arduino", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
     {"Platf", "ESP8266", SmartCube::MenuItemKind::Display, nullptr, 0, 0, nullptr},
@@ -24,9 +28,9 @@ static SmartCube::MenuItem ContactItems[] = {
 };
 
 static SmartCube::MenuItem SettingsItems[] = {
-    {"Beep Mut", nullptr, SmartCube::MenuItemKind::Choice, BooleanChoices, 2, 0, nullptr},
-    {"Reset", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0, nullptr},
-    {"Save", nullptr, SmartCube::MenuItemKind::Submenu, nullptr, 0, 0, nullptr},
+    {"Beep Mut", nullptr, SmartCube::MenuItemKind::Choice, BooleanChoices, SIZEOF(BooleanChoices), 0, nullptr},
+    {"Reset", nullptr, SmartCube::MenuItemKind::Confirm, nullptr, 0, 0, nullptr},
+    {"Save", nullptr, SmartCube::MenuItemKind::Confirm, nullptr, 0, 0, nullptr},
     {"Back", nullptr, SmartCube::MenuItemKind::Back, nullptr, 0, 0, nullptr},
 };
 
@@ -126,7 +130,7 @@ inline void handleCubeMenuLongClick(SmartCube::ButtonId button, void *context)
 {
     if (button == SmartCube::ButtonId::Middle)
     {
-        static_cast<CubeMenuState *>(context)->menu.back();
+        static_cast<CubeMenuState *>(context)->menu.back(true);
     }
 }
 

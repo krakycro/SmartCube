@@ -21,13 +21,15 @@ static constexpr uint8_t TextColor      = 1;
 static constexpr uint8_t TextBgColor    = 0;
 static constexpr GFXfont *TextFont      = nullptr;
 static constexpr uint8_t TextSize       = 1;
+static constexpr uint8_t TextBoxWidth   = 12;
+static constexpr uint8_t TextBoxHeight  = 10;
 // Toast configuration
 static constexpr uint8_t ToastColor                   = TextColor;
 static constexpr uint8_t ToastBgColor                 = TextBgColor;
 static constexpr GFXfont *ToastFont                   = nullptr;
 static constexpr uint8_t ToastSize                    = 1;
 static constexpr uint8_t ToastColorInverted           = 0;
-static constexpr unsigned long ToastDefaultDurationMs = 2000UL;
+static constexpr unsigned long ToastDefaultDurationMs = 1000UL;
 static constexpr uint8_t ToastHorizontalPadding       = 8;
 static constexpr uint8_t ToastVerticalPadding         = 5;
 static constexpr uint8_t ToastVerticalOffset          = 6;
@@ -55,7 +57,7 @@ static constexpr uint8_t ButtonPressedLevel        = HIGH;
 static constexpr int ButtonInputMode               = INPUT;
 static constexpr unsigned long ButtonDebounceMs    = 20;
 static constexpr unsigned long ButtonHoldHandlerMs = 500;
-static constexpr unsigned long ButtonLongClickMs   = 2000;
+static constexpr unsigned long ButtonLongClickMs   = 1000;
 // Buzzer configuration
 static constexpr char BuzzerName[] = "buzzer";
 namespace Buzzer

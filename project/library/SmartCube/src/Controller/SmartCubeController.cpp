@@ -1,7 +1,7 @@
 #include <Esp.h>
 
-#include "../Settings/SmartCubeSettingsTerminal.h"
 #include "../Settings/SmartCubePersistentDataStore.h"
+#include "../Settings/SmartCubeSettingsTerminal.h"
 #include "SmartCubeController.h"
 
 namespace SmartCube

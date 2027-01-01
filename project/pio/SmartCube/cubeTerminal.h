@@ -4,43 +4,43 @@
 namespace CubeTerminal
 {
 
-static const bool IconHome[10][10] = {
-    {false, false, false, false, false, false, false, false, false, false},
-    {false, false, false, true, true, true, true, false, false, false},
-    {false, false, true, true, true, true, true, true, false, false},
-    {false, true, true, false, false, false, false, true, true, false},
-    {true, true, false, false, false, false, false, false, true, true},
-    {true, true, false, true, true, true, true, false, true, true},
-    {true, true, false, true, false, false, true, false, true, true},
-    {true, true, false, true, false, false, true, false, true, true},
-    {true, true, false, true, true, true, true, false, true, true},
-    {false, false, false, false, false, false, false, false, false, false},
+static const bool IconHome[SmartCubeConfig::TextBoxHeight][SmartCubeConfig::TextBoxWidth] = {
+    {false, false, false, false, false, false, false, false, false, false, false, false},
+    {false, false, false, false, true, true, true, true, false, false, false, false},
+    {false, false, false, true, true, true, true, true, true, false, false, false},
+    {false, true, true, true, false, false, false, false, true, true, false, false},
+    {false, true, true, false, false, false, false, false, false, true, true, false},
+    {false, true, true, false, true, true, true, true, false, true, true, false},
+    {false, true, true, false, true, false, false, true, false, true, true, false},
+    {false, true, true, false, true, false, false, true, false, true, true, false},
+    {false, true, true, false, true, true, true, true, false, true, true, false},
+    {false, false, false, false, false, false, false, false, false, false, false, false},
 };
 
-static const bool IconGear[10][10] = {
-    {false, false, false, true, true, true, true, false, false, false},
-    {false, false, true, false, false, false, false, true, false, false},
-    {false, true, false, false, true, true, false, false, true, false},
-    {true, false, false, true, false, false, true, false, false, true},
-    {true, false, true, false, false, false, false, true, false, true},
-    {true, false, true, false, false, false, false, true, false, true},
-    {true, false, false, true, false, false, true, false, false, true},
-    {false, true, false, false, true, true, false, false, true, false},
-    {false, false, true, false, false, false, false, true, false, false},
-    {false, false, false, true, true, true, true, false, false, false},
+static const bool IconGear[SmartCubeConfig::TextBoxHeight][SmartCubeConfig::TextBoxWidth] = {
+    {false, false, false, false, true, true, true, true, false, false, false, false},
+    {false, false, false, true, false, false, false, false, true, false, false, false},
+    {false, false, true, false, false, true, true, false, false, true, false, false},
+    {false, true, false, false, true, false, false, true, false, false, true, false},
+    {false, true, false, true, false, false, false, false, true, false, true, false},
+    {false, true, false, true, false, false, false, false, true, false, true, false},
+    {false, true, false, false, true, false, false, true, false, false, true, false},
+    {false, false, true, false, false, true, true, false, false, true, false, false},
+    {false, false, false, true, false, false, false, false, true, false, false, false},
+    {false, false, false, false, true, true, true, true, false, false, false, false},
 };
 
-static const bool IconTerminal[10][10] = {
-    {false, false, false, false, false, false, false, false, false, false},
-    {false, true, true, false, false, false, false, false, false, false},
-    {false, false, true, true, false, false, false, false, false, false},
-    {false, false, false, true, true, false, false, false, false, false},
-    {false, false, false, false, true, true, false, false, false, false},
-    {false, false, false, false, true, true, false, false, false, false},
-    {false, false, false, true, true, false, false, false, false, false},
-    {false, false, true, true, false, false, false, false, false, false},
-    {false, true, true, false, false, false, false, false, false, false},
-    {false, false, false, false, false, false, false, false, false, false},
+static const bool IconTerminal[SmartCubeConfig::TextBoxHeight][SmartCubeConfig::TextBoxWidth] = {
+    {false, false, false, false, false, false, false, false, false, false, false, false},
+    {false, false, true, true, false, false, false, false, false, false, false, false},
+    {false, false, false, true, true, false, false, false, false, false, false, false},
+    {false, false, false, false, true, true, false, false, false, false, false, false},
+    {false, false, false, false, false, true, true, false, false, false, false, false},
+    {false, false, false, false, false, true, true, false, false, false, false, false},
+    {false, false, false, false, true, true, false, false, false, false, false, false},
+    {false, false, false, true, true, false, false, false, false, false, false, false},
+    {false, false, true, true, false, false, false, false, false, false, false, false},
+    {false, false, false, false, false, false, false, false, false, false, false, false},
 };
 
 static SmartCube::MenuItem Items[] = {
